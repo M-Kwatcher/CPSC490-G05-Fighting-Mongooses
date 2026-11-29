@@ -374,6 +374,30 @@ For distance ([story:#16](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mon
 
 Every failure happened at 500 m, which is the edge of the required range. The error grows with distance because, from far away, the sound reaches the 50 m array as an almost flat wave, so the delays barely change as the whale moves farther out, and a small timing error turns into a large distance error. All cases from 25 m to 300 m passed at every noise level.
 
+#### Layout Comparison
+
+We first tested the locator with three hydrophones placed 10 m apart. Because the distance estimates were unreliable, we compared that layout against four hydrophones arranged in a 50 m square. Both layouts were run through the same 288-case sweep (8 distances × 12 directions × 3 noise levels) using the same random seeds and the same code, so the only difference between the two runs is the hydrophone layout.
+
+![Figure 4. Hydrophone layout comparison.](../docs/design/diagrams/locator-layout-comparison.png)
+
+| Distance | 3 hydrophones, 10 m apart | 4 hydrophones, 50 m square |
+|---|---|---|
+| 25 m | 32 / 36 | 36 / 36 |
+| 50 m | 16 / 36 | 36 / 36 |
+| 75 m | 12 / 36 | 36 / 36 |
+| 100 m | 13 / 36 | 36 / 36 |
+| 150 m | 8 / 36 | 36 / 36 |
+| 200 m | 5 / 36 | 36 / 36 |
+| 300 m | 3 / 36 | 36 / 36 |
+| 500 m | 4 / 36 | 32 / 36 |
+| **Total** | **93 / 288 (32%)** | **284 / 288 (99%)** |
+
+*Table: same 288-case sweep run on each layout. Cases within 10% of the true distance.*
+
+Figure 4 shows both layouts drawn to scale on the left, and on the right it shows the percentage of the 36 cases at each distance that landed within 10% of the true distance. The three-hydrophone layout did well at 25 m (32/36), but it fell to 16/36 at 50 m and kept getting worse after that. It finished at 93/288 overall, and its worst misses were off by hundreds of percent or more. The 50 m square passed all 36 cases at every distance through 300 m and only dropped at 500 m, where it got 32/36, for 284/288 overall.
+
+A wider array works better because the locator gets distance from how curved the sound wave is when it reaches the array. A wider array sees more of that curve. The distance error grows roughly with distance² ÷ array size², so making the array 5× wider makes it about 25× less sensitive to timing error. Having four hydrophones also beats having three. Three hydrophones give two time delays to solve for two unknowns (x and y), which leaves nothing to check the answer against. Four hydrophones give three delays, so there is one extra measurement to check against. We did not save the original three-hydrophone layout, so this comparison uses an L shape at (0, 0), (10, 0), and (0, 10). A triangle layout gave about the same result (82/288).
+
 These results have limits. Every test so far uses simulated recordings with perfect timing between hydrophones, which real equipment will not have. We have also not yet tested at the 2 kHz sample rate used by one of our datasets ([task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)). At that rate, one sample corresponds to 0.75 m of sound travel, and a quick test showed distance accuracy dropping to 25 of 40 cases without interpolation. The test chirp also sweeps up to 3,000 Hz, which is above the 1 kHz limit a 2 kHz recording can capture, so the simulation itself will need to change for that dataset. The next steps for CPSC 491 are adding sub-sample interpolation, testing on real recordings, and connecting the locator to the detector.
 
 #### Delay Resolution and Sample Rate
@@ -407,6 +431,19 @@ The locator did not start out in its current form. In Sprint 1, our objectives w
 
 Sub-sample interpolation comes first, because the real dataset we plan to use is recorded at 2 kHz and, at that rate, the delays are not precise enough for the direction or distance targets. Until the delays are fixed, running on real recordings, connecting to the detector, and saving results would only pass imprecise locations further down the system.
 
+#### Detector-to-Locator Handoff
+
+The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 491 and appears as the dashed line to the detector in Figure 1.
+
+**What the detector passes in.** `whale_detector.py` writes each detected call as an event with a `start_s`, an `end_s`, and a `peak_prob`. Separately, `save_call.py` saves one WAV file per hydrophone and returns its `timestamp`, `hydrophone_id`, and `filepath`.
+
+**What the locator needs.** The locator needs the same time window from every hydrophone (at least 2 for direction and 4 for distance), along with the position of each hydrophone. All of the recordings must also be on the same clock, or the time delays between them will be wrong.
+
+**What the locator returns.** With two hydrophones, the locator returns a direction in degrees. With four, it returns an (x, y) position and a distance in meters.
+
+**What gets saved to Postgres.** The database currently has three tables: `audio_sources`, `audio_files`, and `annotations`. Detector results would fit in `annotations`, which stores the start and end time and a `confidence_score`. No table has location columns yet, so we plan to add a new `localizations` table with `annotation_id`, `direction_deg`, `x_m`, `y_m`, `distance_m`, and `n_hydrophones`. Each row links back to the detection it came from through `annotation_id`. Keeping the location values in their own typed columns, instead of inside `annotations.metadata`, makes them easier to query and validate.
+
+**Open problems.** Right now the detector runs on a single channel, but the locator needs every channel. Nothing handles clock sync between the hydrophones yet either. To test the handoff, we will run an integration test that takes detector output, sends it through the locator, and checks the row saved to the database, as listed in the CPSC 491 plan table.
 
 ### Planned activities — the work items
 
