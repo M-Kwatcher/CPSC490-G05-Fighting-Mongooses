@@ -181,9 +181,9 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 | [docs/design/locator-design.md](../docs/design/locator-design.md) | design | Goal 2 locator: system context, components, data model, data flow, key decisions, known limits | #14, #15, #16, #18, #49 |
 | 〈docs/design/architecture.md〉 | design | 〈system architecture + data model〉 | 〈#n〉 |
 
-**Goal 2 locator specification.** [goal-2-locator.md](../docs/specs/goal-2-locator.md) defines what the locator must do: estimate the direction of a whale call from two hydrophones and its distance from four, using the speed of sound in seawater. It sets the scope (2-D, simulated recordings in CPSC 490), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check with the prototype's tests, and open questions such as the dataset's 2 kHz sample rate ([epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14), [story:#15](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/15), [story:#16](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/16), [story:#17](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/17), [story:#18](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/18), [task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41)).
+**Goal 2 locator specification.** [goal-2-locator.md](../docs/specs/goal-2-locator.md) defines what the locator must do: estimate the direction of a whale call from two hydrophones and its distance from four, using the speed of sound in seawater. It sets the scope (2-D, simulated recordings in CPSC 490), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check with the prototype's tests, and open questions such as the dataset's 2 kHz sample rate ([task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41)).
 
-**Goal 2 locator design.** [locator-design.md](../docs/design/locator-design.md) explains how the prototype meets that specification. It places the locator between the hydrophone array and the planned detector and database connections, describes its four modules (`config.py`, `simulate.py`, `tdoa.py`, `locate.py`), the data passed between them, and the math behind each estimate. It records the key decisions with the alternatives rejected: cross-correlation over onset detection, least squares over closed-form equations, and four hydrophones in a 50 m square over smaller layouts. It ends with known limits and open work, including sub-sample delay estimation for 2 kHz recordings ([epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14), [task:#49](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/49), [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)).
+**Goal 2 locator design.** [locator-design.md](../docs/design/locator-design.md) explains how the prototype meets that specification. It places the locator between the hydrophone array and the planned detector and database connections, describes its four modules (`config.py`, `simulate.py`, `tdoa.py`, `locate.py`), the data passed between them, and the math behind each estimate. It records the key decisions with the alternatives rejected: cross-correlation over onset detection, least squares over closed-form equations, and four hydrophones in a 50 m square over smaller layouts. It ends with known limits and open work, including sub-sample delay estimation for 2 kHz recordings ([task:#49](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/49), [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)).
 
 〈The scaffold ships `docs/specs/example-spec.md` and
 `docs/design/example-design.md` as worked examples — read them, then delete
@@ -191,6 +191,271 @@ them once you have your own, and list yours here.〉
 
 〈Replace these rows with your own. Each document names its epic and stories
 in its own first lines too (gate G2), so the trail runs both ways.〉
+
+### Goal 2: Locator
+
+*Author: Aylani Tran*
+
+#### Requirements
+
+The locator is the part of the system that answers the question "where did this call come from?" It is Goal 2 of the project, and it estimates the direction and distance of a whale call using the time difference of arrival (TDOA) between hydrophones. This matters because a recording on its own only tells us that a whale made a sound, not where the whale is, and location is what researchers need to track animals or keep ships away from them. The work is split into four user stories, one for each objective in Section 2: direction (Objective 2.1), distance (Objective 2.2), a demonstration over many scenarios (Objective 2.3), and using the speed of sound in seawater (Objective 2.4). The full specification is in [docs/specs/goal-2-locator.md](../docs/specs/goal-2-locator.md), and each story links to its issue on GitHub.
+
+For this semester, the locator works on simulated recordings where the true position of the whale is known ahead of time. It estimates direction from two hydrophones, estimates distance from four, is evaluated on a 20-scenario demonstration, and uses a speed of sound of 1,500 m/s. Several things are deliberately left out: real hydrophone hardware, real-time streaming, depth (a full 3-D position), more than one whale calling at once, and echoes off the surface or seafloor. We left these out because the team does not have a hydrophone array yet and because one semester is not enough time to handle all of them well. They are planned for CPSC 491, when the locator will be connected to real recordings.
+
+The locator has four functional requirements, each tied to a story. With two hydrophones placed 10 m apart, the estimated direction must be within 15° of the true direction for any source between −80° and 80° (Objective 2.1). With four hydrophones arranged in a 50 m square, the estimated distance must be within 10% of the true distance for sources from 25 m to 500 m away, in any direction (Objective 2.2). When run on 20 simulated scenarios, at least 16 of them (80%) must meet these targets (Objective 2.3), and every calculation must use the seawater speed of sound of 1,500 m/s (Objective 2.4). We chose these targets because they are tight enough to be useful for pointing a researcher toward a whale, while still being realistic for a small, inexpensive array.
+
+The locator also has several non-functional requirements. All constants, such as the speed of sound, sample rate and hydrophone positions, are stored in one file, `config.py`, because the datasets we may use record at different sample rates (one is only 2 kHz), and changing a value should only require editing one line. The locator must keep working when background noise is as loud as the call itself, since the ocean is rarely quiet. The simulated noise is seeded, so a test produces the same result every time it runs. Finally, every requirement has an automated test, and those tests run on every pull request through continuous integration.
+
+#### Requirements Traceability
+
+The table below shows how each requirement can be traced back to the work that delivered it. Every requirement is tied to a user story, to at least one test that fails if the behavior breaks, and to the result we got when we ran that test. Since continuous integration runs all of these tests on every pull request, the results in the table are checked again each time the code changes.
+
+| Req. | Requirement (short) | Story | Test(s) | Result |
+|-------|-------------|------|-------------------|-------|
+| FR-1 | Direction from two recordings | Objective 2.1 | `test_tdoa.py`: `testFindDelayKnownShift`, `testFindDelaySignTellsWhoIsLater`, `testStraightAheadGivesNoDelay`, `testDelayToAngleKnownValues`, `testDelayToAngleClipsNoisyRatio` | Pass |
+| FR-2 | Direction within 15°, −80° to 80°, 10 m spacing | Objective 2.1 | `testAngleWithin15DegreesWithNoise` (11 angles from −80° to 80°, noise 0.3) | 11/11 pass |
+| FR-3 | Distance from the 4-hydrophone array | Objective 2.2 | `test_locate.py`: `testPredictedDelaysHandExample`, `testPredictedDelaysZeroAtEqualDistance` | Pass |
+| FR-4 | Distance within 10%, 25–500 m, any direction | Objective 2.2 | `testDistanceWithin10PercentWithNoise` (5 distances × 4 directions, noise 0.3) | 20/20 pass |
+| FR-5 | ≥ 16 of 20 scenarios pass | Objective 2.3 | `test_scenarios.py`: `test_at_least_twenty_scenarios`, `test_scenarios_are_distinct`, `test_pass_rate_meets_requirement`, `test_noise_free_case_is_accurate`, `test_left_and_right_have_opposite_signs` | 19/20 (95%) |
+| FR-6 | Speed of sound 1,500 m/s | Objective 2.4 | `test_speed_of_sound.py`: `testSpeedOfSoundIsSeawater`, `testDelayToAngleUsesSeawaterSpeed`; `test_tdoa.py`: `testConfigLoads` | Pass |
+| NFR-1 | Constants in `config.py` | Objective 2.4 | Checked by review: every module imports its constants from `config.py` | Met |
+| NFR-2 | Works with noise as loud as the call | Objective 2.1, Objective 2.2 | Scenarios 9–17 (noise 1.0–2.0); distance sweep at noise 1.0 | Scenarios pass up to 1.5, 1 failure at 2.0; sweep 93/96 at 1.0 |
+| NFR-3 | Seeded, repeatable noise | Objective 2.3 | `test_runs_are_repeatable` | Pass |
+| NFR-4 | Every FR tested in CI on each PR | all | `.github/workflows/ci.yml` | 49/49 pass |
+
+#### Design
+
+The locator is based on a simple idea: a hydrophone that is farther from the whale hears the call slightly later than one that is closer. Those small delays, measured in fractions of a millisecond, contain enough information to work out the direction of the call and, with enough hydrophones, its distance. Figure 1 shows how the locator fits into the rest of the system.
+
+![Figure 1. Locator system context. Solid lines exist in the prototype; dashed lines are planned for CPSC 491.](../docs/design/diagrams/locator-context.png)
+
+In Figure 1, the input to the locator is a set of recordings, one per hydrophone. For now these recordings are generated by `simulate.py`, which lets us place a whale at a known position and check the answer. The locator outputs a direction when it has two hydrophones and a distance when it has four. Two other parts of the system sit outside the locator: the AI detector from Goal 1, which decides which clips actually contain whale calls, and the Postgres database, which stores the results. Both connections are drawn as dashed lines because they will be built in CPSC 491.
+
+The locator is split into four modules. `config.py` holds the shared settings, `simulate.py` creates fake recordings with a known answer, `tdoa.py` estimates direction, and `locate.py` estimates distance. We split the code this way so that each part can be tested on its own; for example, the direction code can be checked without running the distance code. Keeping every constant in `config.py` also means that a change, such as a new sample rate, happens in exactly one place.
+
+![Figure 2. Data flow through the locator.](../docs/design/diagrams/locator-data-flow.png)
+
+Figure 2 shows how data moves through the locator. Every path begins with `findDelay`, which uses cross-correlation to measure the delay between two recordings [6]. With two hydrophones, the delay goes to `delayToAngle`, which converts it into a direction. With four hydrophones, the delays go to `estimatePosition`, which uses least squares to find the whale's position, and the distance is computed from that position. The dotted lines show that `config.py` supplies settings to every step. Both diagrams were made for [task:#65](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/65).
+
+To estimate direction, we assume the whale is far enough away that the sound arrives as a flat wave across both hydrophones. The extra distance the sound travels to reach the second hydrophone can be written two ways: as c·Δt, where c is the speed of sound and Δt is the measured delay, and as d·sin θ, where d is the spacing between the hydrophones and θ is the direction. Setting these equal gives θ = arcsin(c·Δt / d), with c = 1,500 m/s [5]. Because noise can push the ratio c·Δt / d slightly above 1 or below −1, which would give an impossible angle, the ratio is clipped to the range [−1, 1] first. For a sense of scale, one sample at 48 kHz corresponds to 3.125 cm of sound travel, which limits how precisely a delay can be measured.
+
+Estimating distance takes more than one delay. For any guessed position (x, y), we can predict the delay each hydrophone should see relative to the first one as (rᵢ − r₁) / c, where rᵢ is the distance from the guess to hydrophone i. Least squares then searches for the (x, y) whose predicted delays best match the measured ones. Because this search can settle on a wrong answer, it is started from 36 different guesses around the array (12 directions at 20 m, 100 m and 500 m), and the best fit is kept. The distance reported is the distance from the center of the array to that point.
+
+#### Worked Example
+
+**Direction (smoke test: true 30°, 10 m spacing, 48 kHz)**
+
+| Step | Calculation | Value |
+|---|---|---|
+| Extra path to far hydrophone | d · sin θ = 10 · sin 30° | 5.00 m |
+| Delay | 5.00 m ÷ 1,500 m/s | 3.333 ms |
+| Delay in samples | 3.333 ms × 48,000 | 160 samples |
+| Back to angle | arcsin(1,500 × 0.003333 ÷ 10) = arcsin(0.5) | 30.0° |
+| Code output | `python -m locator.smoke` | 30.0° |
+
+For the direction case, we placed the whale at 30° from a pair of hydrophones spaced 10 m apart. The sound has to travel an extra 10 · sin 30°, or 5 m, to reach the far hydrophone. At 1,500 m/s, that extra 5 m takes 3.333 ms, which is 160 samples at 48 kHz. Working backward, 1,500 × 0.003333 ÷ 10 gives 0.5, and the arcsin of 0.5 is 30°, which is the angle we started with. When we ran `python -m locator.smoke`, the code also reported 30.0°, so the hand calculation and the code agree.
+
+**Distance (smoke test: 45°, 100 m from the center of the 50 m square)**
+
+| Step | Value |
+|---|---|
+| Array center | (25, 25) |
+| Source position | (95.71, 95.71) |
+| Distance to H1 (0,0), H2 (50,0), H3 (0,50), H4 (50,50) | 135.36 m, 106.07 m, 106.07 m, 64.64 m |
+| Delays vs. H1, (rᵢ − r₁) / c | H2: −19.53 ms, H3: −19.53 ms, H4: −47.14 ms |
+| Delays in samples | −937, −937, −2,263 |
+| Code output | 100.4 m (0.4% error) |
+
+For the distance case, we placed the whale 100 m from the center of the 50 m square at 45°, which puts it at (95.71, 95.71). Its distances to the four hydrophones are 135.36 m to H1, 106.07 m to H2 and H3, and 64.64 m to H4. Dividing each difference from H1 by 1,500 m/s gives delays of −19.53 ms for H2 and H3 and −47.14 ms for H4, or −937, −937 and −2,263 samples. The delays are negative because H1 is the farthest hydrophone, so every other hydrophone hears the call before H1 does. H2 and H3 have the same delay because the whale sits on the diagonal of the square, exactly the same distance from both of them. When we gave these recordings to the code, it estimated 100.4 m, which is only 0.4% away from the true distance of 100 m.
+
+Several design decisions shaped the locator, and in each case we considered an alternative. We measure delays with cross-correlation instead of detecting the start (onset) of the call with a threshold, because threshold onset fails once the noise is loud enough to cross the threshold on its own. We find position with least squares instead of solving the closed-form hyperbolic equations, because the closed-form solution breaks down when the measured delays are noisy. We use four hydrophones in a 50 m square instead of three hydrophones 10 m apart, because in the same 288-case sweep the smaller array passed only 93 of 288 cases (32%) and was only reliable at about 25 m. Finally, we built the prototype on simulated data instead of real recordings, both because we do not have an array yet and because simulation gives us the true answer to compare against.
+
+#### Alternatives Considered
+
+This section builds on the key decisions above by comparing our approach with three common alternatives for locating a sound source.
+
+**GCC-PHAT.** Knapp and Carter extended plain cross-correlation into a "generalized" cross-correlation that adds a weighting step before finding the peak [9]. The PHAT version of this weighting keeps only the phase of each frequency, which gives one sharp peak at the time delay. The Tufts team uses this method in their system [5]. The sharper peak makes the correct delay easier to pick out, but GCC-PHAT still only finds delays to the nearest whole sample, so it does not fix that limit on its own. We did not switch to it yet because plain cross-correlation already passed 19 of 20 scenarios. It is still worth testing in CPSC 491 on scenario 17, where the locator picked the wrong peak.
+
+**Beamforming.** Beamforming does not measure one delay per hydrophone pair. It scans the incoming sound across every possible direction and picks the strongest one [11]. To avoid ambiguous results, the hydrophones need to be no more than half a wavelength (λ/2) apart, and the method works best with many closely spaced hydrophones; for example, Tran et al. estimated sperm whale bearings using beamforming on a densely sampled towed array [12]. At our highest frequency of 3 kHz, λ/2 is only 0.25 m, while our hydrophones are 10 m and 50 m apart and we use only two to four of them, so beamforming does not fit our array.
+
+**Closed-form TDOA.** Chan and Ho solve for the source position directly from the hyperbolas defined by the time differences, with no iteration [10]. This method is fast and accurate when noise is low, but its accuracy breaks down once noise passes a certain threshold [10]. We did not choose it because our tests go up to noise as loud as the call itself, and least squares with 36 starting guesses kept working at that level.
+
+Overall, the approach we built is simple and suits our small array, and GCC-PHAT is the alternative we plan to test next.
+
+#### Implementation
+
+The locator is written in Python using NumPy and SciPy, which provide cross-correlation and least squares out of the box, along with matplotlib for the demonstrations. Tests are written with pytest and run automatically through GitHub Actions. We chose Python partly because the detector team also uses it, which will make it easier to connect the two parts in CPSC 491.
+
+`findDelay` computes the cross-correlation of two recordings with `scipy.signal.correlate` and gets the matching lag values from `correlation_lags` [7]. The lag with the highest correlation peak, divided by the sample rate, is the delay in seconds. `delayToAngle` clips the ratio c·Δt / d to [−1, 1] and applies arcsin to get the angle. `estimatePosition` uses `scipy.optimize.least_squares`, with the residuals expressed in milliseconds so the numbers stay in a convenient range for the solver [8]. To create test data, `simulate.py` generates a chirp (a sound that sweeps from 500 Hz to 3,000 Hz), shifts it to each hydrophone by the correct delay, and adds seeded noise to each recording.
+
+Running `python -m locator.smoke` from the `prototype` folder prints one direction and one distance estimate; currently it reports 30.0° for a true direction of 30° and 100.4 m for a true distance of 100 m. `python -m locator.demo_direction` runs the interactive demonstration that Max built for Objective 2.3.
+
+#### Key Code
+
+```python
+def findDelay(signalA, signalB):
+    """Return how many seconds signalB lags signalA, using cross-correlation."""
+    corr = correlate(signalB, signalA)
+    lags = correlation_lags(len(signalB), len(signalA))
+    delaySamples = lags[np.argmax(corr)]
+    return delaySamples / SAMPLE_RATE
+```
+
+`findDelay` slides one recording past the other and picks the lag where they line up best, then turns that lag into seconds. The important choice is `argmax`, which always takes the single highest peak. This works well most of the time, but it is also the reason scenario 17 failed, since a noise spike made a higher peak than the real call.
+
+```python
+def delayToAngle(delayS, spacingM):
+    ratio = np.clip(SPEED_OF_SOUND * delayS / spacingM, -1.0, 1.0)
+    return float(np.degrees(np.arcsin(ratio)))
+```
+
+`delayToAngle` turns a delay into a direction using θ = arcsin(c·Δt / d). The ratio is clipped to [−1, 1] before arcsin is applied, because noise can push it slightly out of that range, and arcsin would then return NaN instead of an angle.
+
+```python
+    def mismatch(xy):
+        return (predictedDelays(xy, hydrophones) - measured) * 1000   # in ms
+
+    bestFit = None
+    for angleDeg in range(0, 360, 30):
+        for rangeM in (20, 100, 500):
+            angleRad = np.radians(angleDeg)
+            guess = [centerX + rangeM * np.sin(angleRad), centerY + rangeM * np.cos(angleRad)]
+            fit = least_squares(mismatch, guess)
+            if bestFit is None or fit.cost < bestFit.cost:
+                bestFit = fit
+```
+
+This part of `estimatePosition` measures how far the predicted delays are from the measured ones and runs least squares from 36 starting guesses, 12 directions at 20 m, 100 m and 500 m, keeping the fit with the lowest cost. The mismatch is measured in milliseconds so the solver works with reasonably sized numbers, and the many starting points keep it from settling on a wrong answer close to its first guess.
+
+#### Testing and Results
+
+Because the recordings are simulated, we always know where the whale really is, so each test compares the locator's estimate to the true answer. Every requirement has at least one pytest test, and continuous integration runs the full suite on every pull request so that a change cannot quietly break an earlier result. All 49 prototype tests currently pass.
+
+For the direction demonstration, we ran 20 scenarios that ranged from clean recordings to very heavy noise and from hydrophone spacings of 1 m to 20 m. Nineteen of the 20 scenarios passed (95%), well above the required 80%, and in every passing case the error was 1° or less. The one failure had a true direction of 55° with noise twice as strong as the call, and the locator estimated −4.7°. This happened because a spike in the noise produced a higher correlation peak than the real call, so `findDelay` picked the wrong delay.
+
+#### Direction Scenario Results
+
+| # | Scenario | True (°) | Noise | Spacing | Estimate (°) | Error (°) | Result |
+|----|------------|------|------|------|-------|------|-------|
+| 1 | Clean, far left | −75 | 0.00 | 10 m | −74.9 | 0.1 | Pass |
+| 2 | Clean, left | −45 | 0.00 | 10 m | −44.9 | 0.1 | Pass |
+| 3 | Clean, slightly left | −15 | 0.00 | 10 m | −15.0 | 0.0 | Pass |
+| 4 | Clean, straight ahead | 0 | 0.00 | 10 m | 0.0 | 0.0 | Pass |
+| 5 | Light noise, slightly right | 20 | 0.30 | 10 m | 19.9 | −0.1 | Pass |
+| 6 | Light noise, right | 50 | 0.30 | 10 m | 50.0 | 0.0 | Pass |
+| 7 | Light noise, far right | 80 | 0.30 | 10 m | 79.9 | −0.1 | Pass |
+| 8 | Moderate noise, far left | −80 | 0.50 | 10 m | −80.9 | −0.9 | Pass |
+| 9 | Moderate noise, left | −60 | 1.00 | 10 m | −60.0 | 0.0 | Pass |
+| 10 | Moderate noise, right | 35 | 1.00 | 10 m | 35.1 | 0.1 | Pass |
+| 11 | Moderate noise, wide right | 65 | 1.00 | 10 m | 65.0 | 0.0 | Pass |
+| 12 | Heavy noise, left | −50 | 1.50 | 10 m | −49.7 | 0.3 | Pass |
+| 13 | Heavy noise, right | 25 | 1.50 | 10 m | 25.3 | 0.3 | Pass |
+| 14 | Heavy noise, wide right | 70 | 1.50 | 10 m | 69.1 | −0.9 | Pass |
+| 15 | Very heavy noise, near ahead | 10 | 2.00 | 10 m | 9.7 | −0.3 | Pass |
+| 16 | Very heavy noise, left | −30 | 2.00 | 10 m | −30.4 | −0.4 | Pass |
+| 17 | **Very heavy noise, right** | **55** | **2.00** | **10 m** | **−4.7** | **−59.7** | **Fail** |
+| 18 | 5 m spacing, moderate noise | 40 | 1.00 | 5 m | 40.5 | 0.5 | Pass |
+| 19 | 20 m spacing, moderate noise | −20 | 1.00 | 20 m | −19.9 | 0.1 | Pass |
+| 20 | 1 m spacing, light noise | 60 | 0.50 | 1 m | 61.0 | 1.0 | Pass |
+
+*Table: 20 direction scenarios from `python -m locator.scenarios`. Pass = within 15°. 19 of 20 passed (95%).*
+
+We chose the 20 scenarios before running them, starting with clean recordings and adding noise step by step until it went past what we expected the method to handle, then changing the hydrophone spacing. The largest error in a passing scenario was 1.0°, in scenario 20, where the hydrophones were only 1 m apart. The one failure was not a small drift away from the answer. The locator picked the wrong peak entirely, so the estimate was off by almost 60°, which means the failure is all-or-nothing rather than gradual.
+
+For distance, the locator stayed within 10% of the true distance across the full required range of 25 m to 500 m. We also ran a wider sweep of 288 cases, combining 8 distances, 12 directions and 3 noise levels, and 284 of them passed (98.6%).
+
+#### Distance Sweep
+
+![Figure 3. Distance error in the 288-case sweep.](../docs/design/diagrams/locator-distance-sweep.png)
+
+| Noise level | Cases passed |
+|---|---|
+| 0.0 (none) | 96 / 96 |
+| 0.3 | 95 / 96 |
+| 1.0 (as loud as the call) | 93 / 96 |
+| **Total** | **284 / 288 (98.6%)** |
+
+| Failed case | Direction | Noise | Estimate | Error |
+|---|---|---|---|---|
+| 500 m | 60° | 1.0 | 401.1 m | −19.8% |
+| 500 m | 180° | 0.3 | 550.5 m | +10.1% |
+| 500 m | 180° | 1.0 | 607.5 m | +21.5% |
+| 500 m | 270° | 1.0 | 352.9 m | −29.4% |
+
+*Table: from `python -m locator.sweep` (distances 25–500 m, directions every 30°, noise 0, 0.3, 1.0).*
+
+Every failure happened at 500 m, which is the edge of the required range. The error grows with distance because, from far away, the sound reaches the 50 m array as an almost flat wave, so the delays barely change as the whale moves farther out, and a small timing error turns into a large distance error. All cases from 25 m to 300 m passed at every noise level.
+
+#### Layout Comparison
+
+We first tested the locator with three hydrophones placed 10 m apart. Because the distance estimates were unreliable, we compared that layout against four hydrophones arranged in a 50 m square. Both layouts were run through the same 288-case sweep (8 distances × 12 directions × 3 noise levels) using the same random seeds and the same code, so the only difference between the two runs is the hydrophone layout.
+
+![Figure 4. Hydrophone layout comparison.](../docs/design/diagrams/locator-layout-comparison.png)
+
+| Distance | 3 hydrophones, 10 m apart | 4 hydrophones, 50 m square |
+|---|---|---|
+| 25 m | 32 / 36 | 36 / 36 |
+| 50 m | 16 / 36 | 36 / 36 |
+| 75 m | 12 / 36 | 36 / 36 |
+| 100 m | 13 / 36 | 36 / 36 |
+| 150 m | 8 / 36 | 36 / 36 |
+| 200 m | 5 / 36 | 36 / 36 |
+| 300 m | 3 / 36 | 36 / 36 |
+| 500 m | 4 / 36 | 32 / 36 |
+| **Total** | **93 / 288 (32%)** | **284 / 288 (99%)** |
+
+*Table: same 288-case sweep run on each layout. Cases within 10% of the true distance.*
+
+Figure 4 shows both layouts drawn to scale on the left, and on the right it shows the percentage of the 36 cases at each distance that landed within 10% of the true distance. The three-hydrophone layout did well at 25 m (32/36), but it fell to 16/36 at 50 m and kept getting worse after that. It finished at 93/288 overall, and its worst misses were off by hundreds of percent or more. The 50 m square passed all 36 cases at every distance through 300 m and only dropped at 500 m, where it got 32/36, for 284/288 overall.
+
+A wider array works better because the locator gets distance from how curved the sound wave is when it reaches the array. A wider array sees more of that curve. The distance error grows roughly with distance² ÷ array size², so making the array 5× wider makes it about 25× less sensitive to timing error. Having four hydrophones also beats having three. Three hydrophones give two time delays to solve for two unknowns (x and y), which leaves nothing to check the answer against. Four hydrophones give three delays, so there is one extra measurement to check against. We did not save the original three-hydrophone layout, so this comparison uses an L shape at (0, 0), (10, 0), and (0, 10). A triangle layout gave about the same result (82/288).
+
+These results have limits. Every test so far uses simulated recordings with perfect timing between hydrophones, which real equipment will not have. We have also not yet tested at the 2 kHz sample rate used by one of our datasets ([task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)). At that rate, one sample corresponds to 0.75 m of sound travel, and a quick test showed distance accuracy dropping to 25 of 40 cases without interpolation. The test chirp also sweeps up to 3,000 Hz, which is above the 1 kHz limit a 2 kHz recording can capture, so the simulation itself will need to change for that dataset. The next steps for CPSC 491 are adding sub-sample interpolation, testing on real recordings, and connecting the locator to the detector.
+
+#### Delay Resolution and Sample Rate
+
+| | 48 kHz (simulation) | 2 kHz (dataset, [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)) |
+|---|---|---|
+| Sound travel per sample | 3.125 cm | 75 cm |
+| Max delay, 10 m pair | 320 samples | 13 samples |
+| Max delay, 50 m pair | 1,600 samples | 67 samples |
+| Angle error from 1-sample miss at 0° (10 m) | 0.18° | 4.3° |
+| … at 30° | 0.21° | 5.1° |
+| … at 60° | 0.36° | 10.2° |
+| Highest frequency recordable (Nyquist) | 24 kHz | 1 kHz |
+
+At 48 kHz, missing the delay by one sample changes the angle by less than half a degree, but at 2 kHz the same mistake costs 4.3° straight ahead and 10.2° at 60°, which uses up most of the 15° limit from a single sample. The 2 kHz rate also cannot record anything above 1 kHz, so most of our 500 Hz to 3,000 Hz test chirp could not even be represented in that dataset. In a preliminary test that is not yet in the repository, distance accuracy at 2 kHz without interpolation dropped to 25 of 40 cases. This is why sub-sample interpolation is the first task we plan to take on in CPSC 491.
+
+#### Development History
+
+The locator did not start out in its current form. In Sprint 1, our objectives were written too loosely, so after instructor feedback ([#7](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/7)) we rewrote them as measurable results, folded Objective 2.5 into 2.1, and filed the Goal 2 epic with one story for each of Objectives 2.1 through 2.4 (PR #19). Sprint 1 itself was rough for us. Most of the proposal work happened in a shared Google Doc instead of the repository, and the issues were created after the sprint had already ended. The instructor's Sprint 1 evaluation on October 14 also pointed out that our stories had no milestone or owner, so we moved the stories for Objectives 2.1 through 2.4 into Sprint 2 and gave each one an owner, a priority and story points. The branches in the repository show the order the locator was built in: direction first (`feature/15-direction-estimate`), then distance (`16-distance-estimate`), then the seawater speed of sound (`18-seawater-speed-of-sound`), then Max's scenario demonstration (`17-direction-scenarios-demo`), followed by the prototype cleanup (`42-prototype-cleanup`), the design document (`49-locator-design`) and finally this section (`89-locator-section`). Building the locator also meant learning math that was new to me. Before I could understand how the locator worked or help build it, I had to learn ideas I had not used in my classes, such as time difference of arrival, cross-correlation and least squares. I learned them by watching YouTube videos, taking notes and working through practice problems until I was confident in my calculations, and I had Claude double-check my work. The biggest design change came during the distance work. We first tried three hydrophones 10 m apart, but that layout was only reliable at about 25 m (93 of 288 cases overall in the layout comparison), so we switched to four hydrophones in a 50 m square. One issue is still open: [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50), the 2 kHz sample rate, which we found only after the prototype was built and which is now the first item in our CPSC 491 plan.
+
+#### CPSC 491 Plan for the Locator
+
+| Work item | Why | How it will be tested |
+|---|---|---|
+| Sub-sample delay (parabolic interpolation around the correlation peak) | Recover precision at 2 kHz ([task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)) | Rerun scenarios + sweep at 2 kHz; target same pass rates as 48 kHz |
+| Band-limited test call for 2 kHz | Current chirp goes above the 1 kHz Nyquist limit | Unit test: simulated call has no energy above fs/2 |
+| Run on real multi-hydrophone recordings | Prove it works outside simulation | Compare against any dataset with known source positions |
+| Connect to the detector (Goal 1) | Only locate clips flagged as whale calls | Integration test: detector output → locator → result |
+| Save located calls to Postgres | Store results with the call | Test that a located call row has direction/distance filled |
+| Depth (3-D) and sound-speed profile | Out of scope this semester | Needs hydrophones at multiple depths |
+
+Sub-sample interpolation comes first, because the real dataset we plan to use is recorded at 2 kHz and, at that rate, the delays are not precise enough for the direction or distance targets. Until the delays are fixed, running on real recordings, connecting to the detector, and saving results would only pass imprecise locations further down the system.
+
+#### Detector-to-Locator Handoff
+
+The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 491 and appears as the dashed line to the detector in Figure 1.
+
+**What the detector passes in.** `whale_detector.py` writes each detected call as an event with a `start_s`, an `end_s`, and a `peak_prob`. Separately, `save_call.py` saves one WAV file per hydrophone and returns its `timestamp`, `hydrophone_id`, and `filepath`.
+
+**What the locator needs.** The locator needs the same time window from every hydrophone (at least 2 for direction and 4 for distance), along with the position of each hydrophone. All of the recordings must also be on the same clock, or the time delays between them will be wrong.
+
+**What the locator returns.** With two hydrophones, the locator returns a direction in degrees. With four, it returns an (x, y) position and a distance in meters.
+
+**What gets saved to Postgres.** The database schema in `db/init/schema.sql` has four tables: `species_classes`, `audio_sources`, `audio_files`, and `annotations`. Detector results would fit in `annotations`, which stores the start and end time and a `confidence_score`. No table has location columns yet, so we plan to add a new `localizations` table with `annotation_id`, `direction_deg`, `x_m`, `y_m`, `distance_m`, and `n_hydrophones`. Each row links back to the detection it came from through `annotation_id`. Keeping the location values in their own typed columns, instead of inside `annotations.metadata`, makes them easier to query and validate.
+
+**Open problems.** Right now the detector runs on a single channel, but the locator needs every channel. Nothing handles clock sync between the hydrophones yet either. To test the handoff, we will run an integration test that takes detector output, sends it through the locator, and checks the row saved to the database, as listed in the CPSC 491 plan table. This section was written under [task:#89](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/89).
 
 ### Planned activities — the work items
 
@@ -202,23 +467,23 @@ G8 fails if such an issue exists that this section does not link.
 | Issue | Type | Activity | Parent | Owner | Sprint |
 |---|---|---|---|---|---|
 | [task:#20](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/20) | task | Write the Sprint 1 review | — | Aylani | Sprint 1 |
-| [task:#24](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/24) | task | Fix Goal 1 link formatting | [epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8) | Isabel | Sprint 1 |
-| [task:#25](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/25) | task | Fix Goal 2 link formatting | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Isabel | Sprint 1 |
+| [task:#24](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/24) | task | Fix Goal 1 link formatting | Goal 1 | Isabel | Sprint 1 |
+| [task:#25](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/25) | task | Fix Goal 2 link formatting | Goal 2 | Isabel | Sprint 1 |
 | [task:#26](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/26) | task | Comparative analysis (§1.1) | — | Matt | Sprint 1 |
 | [task:#33](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/33) | task | Merge main back into develop | — | Aylani | Sprint 1 |
 | [task:#29](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/29) | task | Finish the Sprint 1 review | — | Aylani | Sprint 2 |
 | [task:#31](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/31) | task | Fill meetings attended in the Sprint 1 review | — | Aylani | Sprint 2 |
 | [task:#35](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/35) | task | Release 0.1 to main | — | Aylani | Sprint 2 |
-| [task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41) | task | Write the Goal 2 specification | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Aylani | Sprint 2 |
-| [task:#42](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/42) | task | Clean up prototype/ for a fresh-machine setup | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Aylani | Sprint 2 |
-| [task:#49](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/49) | task | Locator design doc | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Aylani | Sprint 3 |
-| [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50) | task | Locator works at the dataset's sample rate | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Aylani | Sprint 3 |
-| [task:#51](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/51) | task | Fix reference [1] in the prototype README | [epic:#14](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/14) | Aylani | Sprint 3 |
+| [task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41) | task | Write the Goal 2 specification | Goal 2 | Aylani | Sprint 2 |
+| [task:#42](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/42) | task | Clean up prototype/ for a fresh-machine setup | Goal 2 | Aylani | Sprint 2 |
+| [task:#49](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/49) | task | Locator design doc | Goal 2 | Aylani | Sprint 3 |
+| [task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50) | task | Locator works at the dataset's sample rate | Goal 2 | Aylani | Sprint 3 |
+| [task:#51](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/51) | task | Fix reference [1] in the prototype README | Goal 2 | Aylani | Sprint 3 |
 | [task:#52](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/52) | task | Sprint 3 review | — | Aylani | Sprint 3 |
 | [task:#53](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/53) | task | List work items in proposal §4 | — | Aylani | Sprint 3 |
-| [task:#75](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/75) | task | Make test scenarios for Objective 2.3 | [story:#17](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/17) | Max | Sprint 4 |
-| [task:#76](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/76) | task | Run the locator through the test scenarios | [story:#17](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/17) | Max | Sprint 4 |
-| [task:#77](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/77) | task | Build a demo of the direction detection logic | [story:#17](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/17) | Max | Sprint 4 |
+| [task:#75](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/75) | task | Make test scenarios for Objective 2.3 | Objective 2.3 | Max | Sprint 4 |
+| [task:#76](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/76) | task | Run the locator through the test scenarios | Objective 2.3 | Max | Sprint 4 |
+| [task:#77](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/77) | task | Build a demo of the direction detection logic | Objective 2.3 | Max | Sprint 4 |
 
 ## 5. Project Outcomes
 
@@ -235,6 +500,8 @@ exist when the project is finished, and what it will let someone do. Keep it
 prose, not a checklist; name the deliverables inside the paragraphs, and say
 briefly what prototype v0 demonstrates today and how to run it.〉
 
+**Goal 2: Locator.** When finished, the locator will take a detected whale call recorded on several hydrophones and report the direction and distance it came from, so researchers can track whales over time and ships can be warned away from them. Its deliverables are the locator source code in `prototype/locator/`, its pytest suite, the scripts that run the scenario and sweep tests, the Goal 2 design document and specification, and, by the end of CPSC 491, located calls saved to the Postgres database in a new `localizations` table. Prototype v0 already works on simulated recordings: it estimates direction within 15° in 19 of 20 scenarios and distance within 10% from 25 m to 500 m in 284 of 288 cases, though it is not yet connected to the detector or the database. To run it, open the `prototype/` folder and run `python -m locator.smoke`, which prints one direction and one distance estimate, or `python -m pytest -q tests` to run all 49 tests, while `python -m locator.scenarios` and `python -m locator.sweep` reproduce the results tables in §4.
+
 ## 6. Project Timeline
 
 > Identifies tasks (project objectives) to be performed, milestones to be
@@ -248,8 +515,13 @@ access, hardware).〉
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
+| Sub-sample delay interpolation (#50) | Scenarios and sweep pass at 2 kHz at the same rates as 48 kHz | Aylani Tran | 10 | Phase 1 (weeks 1–3) |
+| Band-limited test call for 2 kHz | Simulated call has no energy above 1 kHz | Aylani Tran | 4 | Phase 1 (weeks 1–3) |
+| Test GCC-PHAT against plain cross-correlation | Scenario 17 rerun with both; pick one | Aylani Tran | 8 | Phase 2 (weeks 4–6) |
+| Run on real multi-hydrophone recordings | Locator results on a dataset with known source positions | Aylani Tran | 20 | Phases 2–3 (weeks 4–9) |
+| Detector-to-locator handoff | Integration test: detector output → locator → result | Aylani Tran + detector owner | 12 | Phases 3–4 (weeks 7–10) |
+| `localizations` table in Postgres | A located call row has direction and distance filled | Aylani Tran + database owner | 8 | Phase 4 (weeks 10–13) |
+| **Total (locator)** | | | **62** | |
 
 〈Do **not** put this fall's four proposal sprints here — those live on the
 project board and in `docs/sprint-reviews/`. This section answers "how does
@@ -267,11 +539,26 @@ the system actually get built next semester?"〉
 > fully responsible for the correctness of all AI-assisted work, including
 > the prototype code.
 
-〈Your disclosure. Naming the tool is not disclosure — name what it drafted,
-what fraction of each artifact was AI-assisted, and how you verified it.〉
+**Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
 
 ## 8. References
 
 [1] M. L. Garcia, I. Tolkova, S. Madhusudhana, A. Rahaman, C. S. Baker, C. A. Mayo, C. A. Hudak, and H. Klinck, "Acoustic abundance estimation for critically endangered North Atlantic right whales in Cape Cod Bay, Massachusetts, USA," *Endangered Species Research*, vol. 56, pp. 101–115, 2025, doi: 10.3354/esr01384.
 
 [2] Marine Mammal Protection Act of 1972, 16 U.S.C. § 1361 et seq.
+
+[5] C. Berry, "Where is the Sound?," ECE Senior Capstone Project 2023 Tech Notes, Dept. of Electrical and Computer Engineering, Tufts University, 2023. [Online]. Available: https://sites.tufts.edu/eeseniordesignhandbook/files/2023/05/ee98_shp_Callaghan_Berry.pdf
+
+[6] The MathWorks, Inc., "Cross-Correlation of Delayed Signal in Noise," Signal Processing Toolbox Documentation. [Online]. Available: https://www.mathworks.com/help/signal/ug/cross-correlation-of-delayed-signal-in-noise.html
+
+[7] SciPy Developers, "scipy.signal.correlation_lags," SciPy Reference Documentation. [Online]. Available: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.correlation_lags.html
+
+[8] SciPy Developers, "scipy.optimize.least_squares," SciPy Reference Documentation. [Online]. Available: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html
+
+[9] C. H. Knapp and G. C. Carter, "The generalized correlation method for estimation of time delay," *IEEE Trans. Acoust., Speech, Signal Process.*, vol. 24, no. 4, pp. 320–327, 1976, doi: 10.1109/TASSP.1976.1162830.
+
+[10] Y. T. Chan and K. C. Ho, "A simple and efficient estimator for hyperbolic location," *IEEE Trans. Signal Process.*, vol. 42, no. 8, pp. 1905–1915, 1994, doi: 10.1109/78.301830.
+
+[11] B. D. Van Veen and K. M. Buckley, "Beamforming: A versatile approach to spatial filtering," *IEEE ASSP Mag.*, vol. 5, no. 2, pp. 4–24, Apr. 1988, doi: 10.1109/53.665.
+
+[12] D. D. Tran, W. Huang, A. C. Bohn, D. Wang, Z. Gong, N. C. Makris, and P. Ratilal, "Using a coherent hydrophone array for observing sperm whale range, classification, and shallow-water dive profiles," *J. Acoust. Soc. Am.*, vol. 135, no. 6, pp. 3352–3363, Jun. 2014, doi: 10.1121/1.4874601.

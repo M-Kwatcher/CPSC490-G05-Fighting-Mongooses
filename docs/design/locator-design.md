@@ -123,7 +123,7 @@ Each decision below lists the options we considered and why we chose one. The nu
 |---|---|---|---|
 | How to measure the delay | Threshold onset (time when the signal first gets loud) vs. cross-correlation | Cross-correlation (`scipy.signal.correlate`) | Onset detection breaks when noise is loud; cross-correlation uses the whole call, and the direction tests stay within 15° with noise as loud as the call itself. |
 | How to solve for position | Closed-form hyperbolic equations vs. least-squares fit | Least squares (`scipy.optimize.least_squares`) with 36 starting guesses | Closed-form solutions assume exact delays and become unstable with noise; least squares finds the best fit to noisy delays and works for any number of hydrophones. Multiple starting guesses keep it from settling on a wrong local answer. |
-| Hydrophone layout for distance | 2 hydrophones; 3 hydrophones 10 m apart; 4 hydrophones in a 50 m square | 4 in a 50 m square | 2 cannot measure distance at all. 3 at 10 m stayed within 10% only out to about 50 m. 4 in a 50 m square stayed within 10% from 25 m to 500 m and passed 283 of 288 cases (98%) in a wider sweep. |
+| Hydrophone layout for distance | 2 hydrophones; 3 hydrophones 10 m apart; 4 hydrophones in a 50 m square | 4 in a 50 m square | 2 cannot measure distance at all. 3 at 10 m stayed within 10% only out to about 50 m. 4 in a 50 m square stayed within 10% from 25 m to 500 m and passed 284 of 288 cases (99%) in a wider sweep. |
 | Speed of sound | Speed in air (343 m/s); a depth/temperature profile; one constant for seawater | 1,500 m/s constant in `config.py` | Whales are recorded underwater, so air is wrong. A full sound-speed profile is more accurate but needs data we don't have yet; one constant is close enough for the prototype and can be changed in one place ([story:#18](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/18)). |
 | Test data | Real hydrophone recordings vs. simulated recordings | Simulated (`simulate.py`) | We have no hydrophone array, and real recordings have no known true location. Simulation gives an exact answer to test against, at any angle, distance and noise level. |
 | Geometry | 3-D (including depth) vs. 2-D | 2-D (x, y) | Depth would need hydrophones at different depths; 2-D proves the method first. |
@@ -134,7 +134,7 @@ Each decision below lists the options we considered and why we chose one. The nu
 
 - **Front/back ambiguity with two hydrophones.** A pair cannot tell whether a sound came from in front or behind, so `delayToAngle()` always reports the front-side angle. The four-hydrophone layout does not have this problem.
 - **Delay precision depends on the sample rate.** At 48 kHz one sample is 3.125 cm of travel, which is precise enough. The whale-call dataset we plan to use is sampled at 2 kHz, where one sample is 0.75 m. That makes direction and distance much less precise, especially for close hydrophones ([task:#50](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/50)).
-- **Edge cases in the distance fit.** In the wider sweep, 5 of 288 cases (2%) missed the 10% target.
+- **Edge cases in the distance fit.** In the wider sweep, 4 of 288 cases (1%) missed the 10% target.
 - **Simulated only.** Every result so far comes from simulated recordings with perfect timing between hydrophones. Real hydrophones will have clock drift and echoes that the simulation does not model.
 
 ### Not designed yet
