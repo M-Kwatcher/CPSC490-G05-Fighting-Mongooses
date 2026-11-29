@@ -141,6 +141,11 @@ is detailed in §4").
 
 〈A few paragraphs, or a short list of candidate strategies with one line of
 trade-off each. If it runs past a page, you are writing §4.〉
+WILS uses a passive hydrophone array which was decided because of our desire to maintain the whales' autonomy to the best of our and potential researchers' ability. As stated in the abstract, it is imperative to not only improve upon existing methods for tracking and identifying whales, but to prevent interference with their lives. Additionally, our system will cut down on the need for much more time consuming and expensive approaches such as using volunteers/paid individuals to count whales or requiring a pilot to fly and locate whales as they migrate near a coast. 
+
+Using one or more drones was an appealing choice, but the Maritime Protection Act defines disturbances to whales in a fairly broad sense, so even the shadow cast from a drone or the sound emitted by its rotors could be considered disturbances to their natural lives. The concern of noise and potentially even the concern of the shadow cast could be avoided with a sufficiently advanced drone using a lens capable of an appropriate degree of zoom, but this would also require a drone operator in addition to the added cost of the features required for said drone which would drive the cost up. Active sonar is completely out of the question, so a passive hydrophone array became the natural choice for our project.
+
+We opted for using a trained deep learning classifier to identify whales given that the ocean can be a noisy place, so a hand crafted set of features with a classic machine learning model may not be sufficient to correctly identify what is and is not a whale. Additionally, we hope to further refine the deep learning model to be able to identify individual whales, though this is a goal that we are unsure if we are able to achieve.
 
 ## 4. Required Environment, Resources, and Planned Activities
 
