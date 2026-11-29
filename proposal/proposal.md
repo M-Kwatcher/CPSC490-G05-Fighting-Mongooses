@@ -75,9 +75,9 @@ Whales are among the most intelligent and ecologically important animals in the 
 
 Existing tracking methods fall short. Drones can follow migrating whales, but their engine noise and shadows can disturb the animals, and such disturbance is restricted under the Marine Mammal Protection Act of 1972. Tracking tags give detailed data on individuals, but attaching them is invasive, and tagging every whale in the ocean is impractical. Data collected through disruptive methods may also not reflect natural behavior.
 
-This project presents WILS(Whale Identification/Location System), a passive system that locates and identifies whales from their vocalizations without disturbing them in any way. An array of hydrophones records whale songs and calls. To determine direction, the system uses trigonometry on the angular differences between the hydrophones that detected the same call. To estimate range, it applies a linear regression to the call's observed amplitude, comparing it with the amplitude expected if the whale were adjacent to the array. A trained deep learning model then classifies each call by species and, where the data allows, by individual whale. Because the system only listens, it can monitor continuously over a large area without the cost, risk, or disturbance of drones, tags, or ship-based surveys.
+This project presents WILS(Whale Identification/Location System), a passive system that locates and identifies whales from their vocalizations without disturbing them in any way. An array of hydrophones records whale songs and calls. To determine direction, the system uses timing differences between the hydrophones that detected the same call. To estimate range, it leverages additional hydrophones in the array to calculate  the cross correlation and also uses the least squares approach. A trained deep learning model then classifies each call by species and, where the data allows, by individual whale. Because the system only listens, it can monitor continuously over a large area without the cost, risk, or disturbance of drones, tags, or ship-based surveys.
 
-WILS is intended primarily as a research tool, giving scientists a non-invasive way to track and identify whale populations over time and to build long-term datasets on distribution and movement. It also supports conservation: knowing where whales are in near real time could help ships avoid them and reduce the strikes that threaten species like the right whale. The prototype currently has several limitations. Amplitude-based ranging depends on assumptions about a whale's source level and on how sound attenuates in water, and individual identification is a stretch goal rather than a guaranteed capability. Future work will address both.
+WILS is intended primarily as a research tool, giving scientists a non-invasive way to track and identify whale populations over time and to build long-term datasets on distribution and movement. It also supports conservation: knowing where whales are in near real time could help ships avoid them and reduce the strikes that threaten species like the right whale. The prototype currently has several limitations. Sound propagates much differently in water than it does in air, and currently our prototype assumes that the propagation is more similar to in air than in water, but it does use the average speed of sound in water. We are careful to say "average" with regards to the speed of sound in water because that too is variable depending on factors such as local salinity and the pressence or absence of a thermocline layer.
 
 ## 1. Introduction
 
@@ -123,24 +123,17 @@ Solving this is non-trivial. Ocean recordings are full of noise from ships, wave
 
 ## 3. Proposed Approaches
 
-> Describe your proposed approach to solve the problem, specifying how you
-> will achieve the stated goals. List some possible strategies.
+WILS is composed of several interconnected pieces: detection, classification, storage of data, and then locating the origin of the sound. A hydrophone array records the whales, our classifier flags and labels calls, the clip is saved, and the locator estimates distance/direction.
 
-〈Your approach — **clear and concise**. State the strategy you chose, the
-alternatives you considered, and the reasoning that decided between them.
-Think of this as the argument, not the manual: a reader should finish this
-section understanding *what* you will do and *why that* rather than the
-alternatives.〉
+WILS uses a passive hydrophone array which was decided because of our desire to prevent disturbances to whales to the best of our and potential researchers' ability. It is imperative to not only improve upon existing methods for tracking and identifying whales, but to prevent interference with their lives. Additionally, our system will cut down on the need for much more time consuming and expensive approaches such as using volunteers/paid individuals to count whales or requiring a pilot to fly and locate whales as they migrate near a coast. 
 
-**Keep the details out of this section.** Tooling, platforms, frameworks,
-DBMS choices, environment setup, diagrams, and the work breakdown all belong
-in §4 (Required Environment, Resources, and Planned Activities). If a
-sentence here names a version number, a library, or a configuration, it
-probably belongs in §4 — leave a pointer instead ("the implementation stack
-is detailed in §4").
+Using one or more drones was an appealing choice, but the Marine Mammal Protection Act defines disturbances to whales in a fairly broad sense, so even the shadow cast from a drone or the sound emitted by its rotors could be considered disturbances to their natural lives. Such a drone could also only operate in good weather and could only identify whales traveling near the surface of the ocean. Active sonar is completely out of the question since sound emissions would almost certain count as disturbing the whales, so a passive hydrophone array became the natural choice for our project.
 
-〈A few paragraphs, or a short list of candidate strategies with one line of
-trade-off each. If it runs past a page, you are writing §4.〉
+We opted for using a trained deep learning classifier to identify whales given that the ocean can be a noisy place, so a hand crafted set of features with a classic machine learning model would struggle with identifying variations between calls. Additionally, we hope to further refine the deep learning model to be able to identify individual whales, though this is a stretch goal. If our model is uncapable of identifying individual whales, that result will be reported in our repository.
+
+For storage details, please refer to §4. This section also covers our tools, specs, and design documents.
+
+Calls reach each hydrophone at slightly different times, and those differences allow us to calculate direction and distance. For locating the origin of the sounds emitted by whales, we opted for cross correlation because it holds up better against background noise than other methods like onset detection. We opted for using least squares because it is more tolerant of added noise which closed form equations are not. The choice to arrange the hydrophones in a square with side length of 50m gives additional timing delays to be measured making the calculations more accurate. Additionally, by using a timing based approach it removes the need to measure amplitude differences which would require information specific to each whale species and potentially each whale individually.
 
 ## 4. Required Environment, Resources, and Planned Activities
 
