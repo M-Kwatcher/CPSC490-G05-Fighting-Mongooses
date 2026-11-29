@@ -336,7 +336,7 @@ For the direction demonstration ([story:#17](https://github.com/M-Kwatcher/CPSC4
 #### Direction Scenario Results
 
 | # | Scenario | True (°) | Noise | Spacing | Estimate (°) | Error (°) | Result |
-|---|---|---|---|---|---|---|---|
+|----|------------|------|------|------|-------|------|-------|
 | 1 | Clean, far left | −75 | 0.00 | 10 m | −74.9 | 0.1 | Pass |
 | 2 | Clean, left | −45 | 0.00 | 10 m | −44.9 | 0.1 | Pass |
 | 3 | Clean, slightly left | −15 | 0.00 | 10 m | −15.0 | 0.0 | Pass |
@@ -453,7 +453,7 @@ The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 
 
 **What the locator returns.** With two hydrophones, the locator returns a direction in degrees. With four, it returns an (x, y) position and a distance in meters.
 
-**What gets saved to Postgres.** The database currently has three tables: `audio_sources`, `audio_files`, and `annotations`. Detector results would fit in `annotations`, which stores the start and end time and a `confidence_score`. No table has location columns yet, so we plan to add a new `localizations` table with `annotation_id`, `direction_deg`, `x_m`, `y_m`, `distance_m`, and `n_hydrophones`. Each row links back to the detection it came from through `annotation_id`. Keeping the location values in their own typed columns, instead of inside `annotations.metadata`, makes them easier to query and validate.
+**What gets saved to Postgres.** The database schema in `db/init/schema.sql` has four tables: `species_classes`, `audio_sources`, `audio_files`, and `annotations`. Detector results would fit in `annotations`, which stores the start and end time and a `confidence_score`. No table has location columns yet, so we plan to add a new `localizations` table with `annotation_id`, `direction_deg`, `x_m`, `y_m`, `distance_m`, and `n_hydrophones`. Each row links back to the detection it came from through `annotation_id`. Keeping the location values in their own typed columns, instead of inside `annotations.metadata`, makes them easier to query and validate.
 
 **Open problems.** Right now the detector runs on a single channel, but the locator needs every channel. Nothing handles clock sync between the hydrophones yet either. To test the handoff, we will run an integration test that takes detector output, sends it through the locator, and checks the row saved to the database, as listed in the CPSC 491 plan table.
 
@@ -538,9 +538,6 @@ the system actually get built next semester?"〉
 > Reminder: the prose of this proposal must be your own writing. You remain
 > fully responsible for the correctness of all AI-assisted work, including
 > the prototype code.
-
-〈Your disclosure. Naming the tool is not disclosure — name what it drafted,
-what fraction of each artifact was AI-assisted, and how you verified it.〉
 
 **Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
 
