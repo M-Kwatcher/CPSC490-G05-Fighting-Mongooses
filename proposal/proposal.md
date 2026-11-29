@@ -213,6 +213,53 @@ The detector has three functional requirements, with each having a story alongsi
 
 #### Design
 
+In order to be implemented, the detector has to work on the idea that the various noises made in the ocean are unique enough that you can tell the difference between them with enough training. This is why we must train various models to both search for a specific noise while also ignoring others. This keeps the model focused on its singular job, rather than overwhelming it with many jobs and confusing what it must search for.
+
+```mermaid
+flowchart LR
+ subgraph system["AI Detector (prototype/ai-detector/)"]
+        audioConverter["audioConverter"]
+        aiDetector["aiTrainer / aiDetector"]
+  end
+    audioConverter --> aiDetector
+    database[("Database")] -- Audio recordings --> audioConverter
+    aiDetector -. CPSC491: Distance Estimation from detected audio .-> locator["Goal 2: Locator"]
+    liveDetector["Live hydrophone"] -. CPSC491: Audio clip .-> aiDetector
+
+    audioConverter@{ shape: doc}
+    aiDetector@{ shape: doc}
+```
+
+Figure 1 shows the context of where the detector exists in the project. It must first take in audio from the database to build/train the model with. Each data entry has a label associated it with it to clarify if it is an empty noise, a boat noise, or a whale call from which species. After it receives the current entry, it enters the current context and is given to the audioConverter. The converter turns the format of the given audio file (.mp3, .wav, .ogg, or .flac) into an NPZ file. This allows for the detector to visualize the audio, and better interpret what it should be searching for. Each audio is passed through its own converter file dependent on the entry's classification, either `boat_converter.py`, `ambient_converter.py`, or `whale_converter.py` for its respective classification. Once a sufficient number of entries have been converted into an NPZ file, the detector can then start to be trained with them.
+
+The aiTrainer located in `whale_detector.py` reads the NPZ files from the given classifications in order to teach the detector what it should look out for, as well as what it should disregard. While training, the trainer will mix in some synthetic boat audio over the whale "audio" in order to teach itself how hear a whale over a boat. Once a model has been trained and tested, we can use it to detect whale calls using aiDetector, also located in `whale_detector.py`. After hearing a noise, it sends the necessary data for the locator to determine its distance, which is better defined in Goal 2.
+
+```mermaid
+---
+config:
+  theme: default
+---
+flowchart LR
+    hydrophone["Listening Hydrophone"] -- Audio --> aiDetector["AI Detector"]
+    boatNoises["Boat Noises<br>Ambient Noises<br>Whale Species Noises"] -. Trained With .-> aiDetector
+    aiDetector -- Detected Whale --> saveInfo["saveInfo"]
+    saveInfo -- Go Back to Listening --> aiDetector
+    saveInfo --> recordedAudio["Recorded Audio"] & hydrophoneID["Hydrophone ID"] & timestamp["Timestamp"] & species["Species"]
+    aiDetector -- Heard Boat/Ambience --> aiDetector
+
+     hydrophone
+     aiDetector
+     boatNoises
+     recordedAudio
+     hydrophoneID
+     timestamp
+     species
+```
+
+Figure 2 shows us how the data moves after it has been trained. The detector listens for live audio continuously. If it hears any ambient or boat noises, it simply ignores it and goes back to listening for a whale call. Upon hearing a whale call it uses saveInfo in order to save the information for the locator. This includes the recorded audio, the time it was recorded, the ID of the hydrophone it's located at, and what species model picked it up. Afterwards, it goes back to listening for more whale calls. However, we are not able to listen for whales live at this point in time, so the audio used is all prerecorded and separated from the training audio. Both diagrams were created for [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70).
+
+**go into more depth about how live audio is listened to**
+
 #### Worked Example
 Possibly explain behind how it detects the audio
 
