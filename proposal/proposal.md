@@ -237,7 +237,7 @@ The locator is split into four modules. `config.py` holds the shared settings, `
 
 Figure 2 shows how data moves through the locator. Every path begins with `findDelay`, which uses cross-correlation to measure the delay between two recordings [6]. With two hydrophones, the delay goes to `delayToAngle`, which converts it into a direction. With four hydrophones, the delays go to `estimatePosition`, which uses least squares to find the whale's position, and the distance is computed from that position. The dotted lines show that `config.py` supplies settings to every step.
 
-To estimate direction, we assume the whale is far enough away that the sound arrives as a flat wave across both hydrophones. The extra distance the sound travels to reach the second hydrophone can be written two ways: as c·Δt, where c is the speed of sound and Δt is the measured delay, and as d·sin θ, where d is the spacing between the hydrophones and θ is the direction. Setting these equal gives θ = arcsin(c·Δt / d), with c = 1,500 m/s[5]. Because noise can push the ratio c·Δt / d slightly above 1 or below −1, which would give an impossible angle, the ratio is clipped to the range [−1, 1] first. For a sense of scale, one sample at 48 kHz corresponds to 3.125 cm of sound travel, which limits how precisely a delay can be measured.
+To estimate direction, we assume the whale is far enough away that the sound arrives as a flat wave across both hydrophones. The extra distance the sound travels to reach the second hydrophone can be written two ways: as c·Δt, where c is the speed of sound and Δt is the measured delay, and as d·sin θ, where d is the spacing between the hydrophones and θ is the direction. Setting these equal gives θ = arcsin(c·Δt / d), with c = 1,500 m/s [5]. Because noise can push the ratio c·Δt / d slightly above 1 or below −1, which would give an impossible angle, the ratio is clipped to the range [−1, 1] first. For a sense of scale, one sample at 48 kHz corresponds to 3.125 cm of sound travel, which limits how precisely a delay can be measured.
 
 Estimating distance takes more than one delay. For any guessed position (x, y), we can predict the delay each hydrophone should see relative to the first one as (rᵢ − r₁) / c, where rᵢ is the distance from the guess to hydrophone i. Least squares then searches for the (x, y) whose predicted delays best match the measured ones. Because this search can settle on a wrong answer, it is started from 36 different guesses around the array (12 directions at 20 m, 100 m and 500 m), and the best fit is kept. The distance reported is the distance from the center of the array to that point.
 
@@ -269,6 +269,18 @@ For the direction case, we placed the whale at 30° from a pair of hydrophones s
 For the distance case, we placed the whale 100 m from the center of the 50 m square at 45°, which puts it at (95.71, 95.71). Its distances to the four hydrophones are 135.36 m to H1, 106.07 m to H2 and H3, and 64.64 m to H4. Dividing each difference from H1 by 1,500 m/s gives delays of −19.53 ms for H2 and H3 and −47.14 ms for H4, or −937, −937 and −2,263 samples. The delays are negative because H1 is the farthest hydrophone, so every other hydrophone hears the call before H1 does. H2 and H3 have the same delay because the whale sits on the diagonal of the square, exactly the same distance from both of them. When we gave these recordings to the code, it estimated 100.4 m, which is only 0.4% away from the true distance of 100 m.
 
 Several design decisions shaped the locator, and in each case we considered an alternative. We measure delays with cross-correlation instead of detecting the start (onset) of the call with a threshold, because threshold onset fails once the noise is loud enough to cross the threshold on its own. We find position with least squares instead of solving the closed-form hyperbolic equations, because the closed-form solution breaks down when the measured delays are noisy. We use four hydrophones in a 50 m square instead of three hydrophones 10 m apart, because the smaller array only stayed within 10% out to about 50 m. Finally, we built the prototype on simulated data instead of real recordings, both because we do not have an array yet and because simulation gives us the true answer to compare against.
+
+#### Alternatives Considered
+
+This section builds on the key decisions above by comparing our approach with three common alternatives for locating a sound source.
+
+**GCC-PHAT.** Knapp and Carter extended plain cross-correlation into a "generalized" cross-correlation that adds a weighting step before finding the peak [9]. The PHAT version of this weighting keeps only the phase of each frequency, which gives one sharp peak at the time delay. The Tufts team uses this method in their system [5]. The sharper peak makes the correct delay easier to pick out, but GCC-PHAT still only finds delays to the nearest whole sample, so it does not fix that limit on its own. We did not switch to it yet because plain cross-correlation already passed 19 of 20 scenarios. It is still worth testing in CPSC 491 on scenario 17, where the locator picked the wrong peak.
+
+**Beamforming.** Beamforming does not measure one delay per hydrophone pair. It scans the incoming sound across every possible direction and picks the strongest one [11]. To avoid ambiguous results, the hydrophones need to be no more than half a wavelength (λ/2) apart, and the method works best with many closely spaced hydrophones; for example, Tran et al. estimated sperm whale bearings using beamforming on a densely sampled towed array [12]. At our highest frequency of 3 kHz, λ/2 is only 0.25 m, while our hydrophones are 10 m and 50 m apart and we use only two to four of them, so beamforming does not fit our array.
+
+**Closed-form TDOA.** Chan and Ho solve for the source position directly from the hyperbolas defined by the time differences, with no iteration [10]. This method is fast and accurate when noise is low, but its accuracy breaks down once noise passes a certain threshold [10]. We did not choose it because our tests go up to noise as loud as the call itself, and least squares with 36 starting guesses kept working at that level.
+
+Overall, the approach we built is simple and suits our small array, and GCC-PHAT is the alternative we plan to test next.
 
 #### Implementation
 
@@ -538,3 +550,11 @@ what fraction of each artifact was AI-assisted, and how you verified it.〉
 [7] SciPy Developers, "scipy.signal.correlation_lags," SciPy Reference Documentation. [Online]. Available: https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.correlation_lags.html
 
 [8] SciPy Developers, "scipy.optimize.least_squares," SciPy Reference Documentation. [Online]. Available: https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_squares.html
+
+[9] C. H. Knapp and G. C. Carter, "The generalized correlation method for estimation of time delay," *IEEE Trans. Acoust., Speech, Signal Process.*, vol. 24, no. 4, pp. 320–327, 1976, doi: 10.1109/TASSP.1976.1162830.
+
+[10] Y. T. Chan and K. C. Ho, "A simple and efficient estimator for hyperbolic location," *IEEE Trans. Signal Process.*, vol. 42, no. 8, pp. 1905–1915, 1994, doi: 10.1109/78.301830.
+
+[11] B. D. Van Veen and K. M. Buckley, "Beamforming: A versatile approach to spatial filtering," *IEEE ASSP Mag.*, vol. 5, no. 2, pp. 4–24, Apr. 1988, doi: 10.1109/53.665.
+
+[12] D. D. Tran, W. Huang, A. C. Bohn, D. Wang, Z. Gong, N. C. Makris, and P. Ratilal, "Using a coherent hydrophone array for observing sperm whale range, classification, and shallow-water dive profiles," *J. Acoust. Soc. Am.*, vol. 135, no. 6, pp. 3352–3363, Jun. 2014, doi: 10.1121/1.4874601.
