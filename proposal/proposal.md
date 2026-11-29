@@ -197,6 +197,37 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 
 **Goal 1 AI Detector Design.** [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) explains how the prototype fits into the specifications. It takes in data from the database, whale calls, ambient audio, and boat noise audio, and uses it to train the AI to detect whale calls while teaching it to ignore the other noise classes. Once it hears a whale, it records the audio of the whale, while also saving the required information, before sending it off to the locator so that it can do its calculations. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [task:#58](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/58), [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70))
 
+### Goal 1: AI Detector
+
+*Author: Matthew Brambila*
+
+#### Requirements
+
+The detector is responsible for answering whether a given noise is belongs to a specific whale. It is Goal 1 of the project, and it uses machine learning in order to make a guess on if it is hearing the whale it is trained for. The reason it can only be trained for one whale for each model is because whales have various differences between their calls, such as the length of each noise and the frequency at which they are made. Trying to train multiple models with this inn mind can cause the model to be too sensitive, as it doesn't fully understand what it is that it should be looking for. By running multiple models at once, it can allow them to be more certain that it is hearing what it is trained for. The work is split into five user stories, one for each objective in Section 2: a database with training data (Objective 1.1), general noise recognition (Objective 1.2), differentiation between whale species (Objective 1.3), distinction between whale calls and other noises that could be heard in the sea (Objective 1.4), and audio and information saving (Objective 1.5). The full specification is in [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md), and each story links to its issue on GitHub.
+
+For this semester, the detector works on prerecorded audio, where the audio classification is already known. It listens for a whale of its given species to make a call, while ignoring other noises that are likely to be picked up. There are a few issues that we had to leave out for now: real hydrophone hardware, real-time streaming, and multiple whales calling at once. We left these out as our team does not have access to any hydrophones, as one semester is not enough time to fully implement our project. These are planned for CPSC 491, when the detector will be connected to a real hydrophone.
+
+The detector has three functional requirements, with each having a story alongside it. When attempting to determine a whale call over empty noise, it should be able to determine it with at least 80% accuracy (Objective 1.2). When it correctly determines that it is hearing a whale call, it should be able to return with at least 75% accuracy what the species of the whale is (Objective 1.3). Finally, when listening for a whale against a boat making noise, it should be able to determine with 85% accuracy the correct output (Objective 1.4). We chose these targets as they are tight enough to prove the detector is able to make an informed decision over random guesswork, while still having some leeway for misinterpretations. 
+
+#### Requirements Traceability
+
+#### Design
+
+#### Worked Example
+Possibly explain behind how it detects the audio
+
+#### Alternatives Considered
+
+#### Implementation
+
+#### Testing and Results
+
+#### Audio Detection Results
+
+#### Development History
+
+#### CPSC 491 Plan for Detector
+
 ### Planned activities — the work items
 
 The goals and objectives live in §2 as epics and user stories. **This section
