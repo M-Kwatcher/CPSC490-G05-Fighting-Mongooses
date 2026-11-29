@@ -500,6 +500,8 @@ exist when the project is finished, and what it will let someone do. Keep it
 prose, not a checklist; name the deliverables inside the paragraphs, and say
 briefly what prototype v0 demonstrates today and how to run it.〉
 
+**Goal 2: Locator.** When finished, the locator will take a detected whale call recorded on several hydrophones and report the direction and distance it came from, so researchers can track whales over time and ships can be warned away from them. Its deliverables are the locator source code in `prototype/locator/`, its pytest suite, the scripts that run the scenario and sweep tests, the Goal 2 design document and specification, and, by the end of CPSC 491, located calls saved to the Postgres database in a new `localizations` table. Prototype v0 already works on simulated recordings: it estimates direction within 15° in 19 of 20 scenarios and distance within 10% from 25 m to 500 m in 284 of 288 cases, though it is not yet connected to the detector or the database. To run it, open the `prototype/` folder and run `python -m locator.smoke`, which prints one direction and one distance estimate, or `python -m pytest -q tests` to run all 49 tests, while `python -m locator.scenarios` and `python -m locator.sweep` reproduce the results tables in §4.
+
 ## 6. Project Timeline
 
 > Identifies tasks (project objectives) to be performed, milestones to be
@@ -513,8 +515,13 @@ access, hardware).〉
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
-| 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 | 〈…〉 |
+| Sub-sample delay interpolation (#50) | Scenarios and sweep pass at 2 kHz at the same rates as 48 kHz | Aylani Tran | 10 | Phase 1 (weeks 1–3) |
+| Band-limited test call for 2 kHz | Simulated call has no energy above 1 kHz | Aylani Tran | 4 | Phase 1 (weeks 1–3) |
+| Test GCC-PHAT against plain cross-correlation | Scenario 17 rerun with both; pick one | Aylani Tran | 8 | Phase 2 (weeks 4–6) |
+| Run on real multi-hydrophone recordings | Locator results on a dataset with known source positions | Aylani Tran | 20 | Phases 2–3 (weeks 4–9) |
+| Detector-to-locator handoff | Integration test: detector output → locator → result | Aylani Tran + detector owner | 12 | Phases 3–4 (weeks 7–10) |
+| `localizations` table in Postgres | A located call row has direction and distance filled | Aylani Tran + database owner | 8 | Phase 4 (weeks 10–13) |
+| **Total (locator)** | | | **62** | |
 
 〈Do **not** put this fall's four proposal sprints here — those live on the
 project board and in `docs/sprint-reviews/`. This section answers "how does
