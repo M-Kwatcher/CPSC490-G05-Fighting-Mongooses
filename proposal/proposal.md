@@ -123,25 +123,6 @@ Solving this is non-trivial. Ocean recordings are full of noise from ships, wave
 
 ## 3. Proposed Approaches
 
-> Describe your proposed approach to solve the problem, specifying how you
-> will achieve the stated goals. List some possible strategies.
-
-〈Your approach — **clear and concise**. State the strategy you chose, the
-alternatives you considered, and the reasoning that decided between them.
-Think of this as the argument, not the manual: a reader should finish this
-section understanding *what* you will do and *why that* rather than the
-alternatives.〉
-
-**Keep the details out of this section.** Tooling, platforms, frameworks,
-DBMS choices, environment setup, diagrams, and the work breakdown all belong
-in §4 (Required Environment, Resources, and Planned Activities). If a
-sentence here names a version number, a library, or a configuration, it
-probably belongs in §4 — leave a pointer instead ("the implementation stack
-is detailed in §4").
-
-〈A few paragraphs, or a short list of candidate strategies with one line of
-trade-off each. If it runs past a page, you are writing §4.〉
-
 WILS is composed of several interconnected pieces: detection, classification, storage of data, and then locating the origin of the sound. A hydrophone array records the whales, our classifier flags and labels calls, the clip is saved, and the locator estimates distance/range.
 
 WILS uses a passive hydrophone array which was decided because of our desire to prevent disturbances to whales to the best of our and potential researchers' ability. It is imperative to not only improve upon existing methods for tracking and identifying whales, but to prevent interference with their lives. Additionally, our system will cut down on the need for much more time consuming and expensive approaches such as using volunteers/paid individuals to count whales or requiring a pilot to fly and locate whales as they migrate near a coast. 
