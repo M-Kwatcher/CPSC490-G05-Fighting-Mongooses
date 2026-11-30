@@ -284,6 +284,14 @@ The first real step in our development getting the objectives to be more clearly
 
 #### CPSC 491 Plan for Detector
 
+| Work Item | Why | How it Will be Tested |
+|---|---|---|
+| Several Species Models Simultaneously | Current development has only been able to hold one model at a time | Replay single species recordings, with each model firing on its respective species. Measure cross firing, and total CPU load on edge device |
+| Edge Speed and long run stability | Never run on a real device | real time factor under 1 (audio seconds processed per second); a 24-72 hour soak test watching memory, dropped audio buffers and disk use |
+| Fault handling | Field systems can lose audio, disk space, and power | unplug interface mid run, fill the disk, power-cycle: must recover, log it, and flags gaps |
+| Agree to clip sample rate | The locator and detector use varying kHz | Integration test that the clip rate equals the locator's expected rate, or is converted in one defined place |
+| Real multi-hydrophone with known positions | proves the chain works | any dataset with known source positions |
+
 ### Planned activities — the work items
 
 The goals and objectives live in §2 as epics and user stories. **This section
