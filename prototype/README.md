@@ -96,7 +96,7 @@ slightly later, and those small delays give the direction and distance.
 - With 4 hydrophones in a 50 m square (`DISTANCE_HYDROPHONES`), the estimated
   distance is within 10% of the true distance from 25 m to 500 m, in front of
   and behind the array, with noise. A wider sweep (8 distances × 12 directions
-  × 3 noise levels) passed 283 of 288 cases (98%).
+  × 3 noise levels) passed 284 of 288 cases (99%).
 - Why not 2–3 hydrophones 10 m apart: 2 can't measure distance at all, and 3
   at 10 m only stay within 10% out to about 50 m.
 

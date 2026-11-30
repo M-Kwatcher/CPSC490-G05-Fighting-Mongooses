@@ -1,0 +1,8 @@
+flowchart LR
+  hyd([Hydrophone array<br/>simulated for now]) -->|recordings| loc
+  subgraph ours["Locator (prototype/locator/)"]
+    loc[findDelay → delayToAngle / estimatePosition]
+  end
+  det[AI detector<br/>Goal 1] -.->|CPSC 491: detected call clip| loc
+  loc -->|direction + distance| out([Researcher])
+  loc -.->|CPSC 491: store result| db[(Postgres calls table)]
