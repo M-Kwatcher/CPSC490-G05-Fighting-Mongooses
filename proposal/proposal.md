@@ -174,8 +174,10 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 
 | Document | Kind | Covers | Issues |
 |---|---|---|---|
-| [docs/specs/goal-2-locator.md](../docs/specs/goal-2-locator.md) | specification | Goal 2 locator: direction, distance, demo, speed of sound | #14, #15, #16, #17, #18 |
+| [docs/specs/goal-2-locator.md](../docs/specs/goal-2-locator.md) | specification | Goal 2 locator: direction, distance, demo, speed of sound | #14, #15, #16, #17, #18, #41 |
 | [docs/design/locator-design.md](../docs/design/locator-design.md) | design | Goal 2 locator: system context, components, data model, data flow, key decisions, known limits | #14, #15, #16, #18, #49 |
+| [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md) | specification | Goal 1 AI Detector: training, listening, clipping the recorded audio | #8, #10, #11, #12, #13, #63 |
+| [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) | design | Goal 1 AI Detector: system context, components, data model, data flow | #8, #10, #11, #12, #13, #58 |
 | [docs/specs/goal-3-database.md](../docs/specs/goal-3-database.md) | specification | Goal 3 database: schema, setup, ingestion, training data, saved calls | #95, #96, #97, #98, #99, #100 |
 | [docs/design/database-design.md](../docs/design/database-design.md) | design | Goal 3 database: system context, components, ER diagram and table rationale, data flow, key decisions, known limits | #95, #96, #97, #98, #99, #100, #102 |
 
@@ -186,6 +188,122 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 **Goal 3 database specification.** [goal-3-database.md](../docs/specs/goal-3-database.md) defines what the database must do: hold the recordings' details, the labeled calls the detector trains on, and the detected and located calls the system produces. It sets the scope (a local Postgres container, with audio kept outside the database), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check from a fresh clone, and open questions such as how recordings from a multi-hydrophone array are grouped ([task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101)).
 
 **Goal 3 database design.** [database-design.md](../docs/design/database-design.md) explains how the database is built. It places the Postgres container between the data, the detector and the locator, describes the setup scripts and the planned ingestion and data-access code, and gives the ER diagram with a table-by-table rationale for `species_classes`, `audio_sources`, `audio_files`, `annotations` and the planned `localizations` table. It records the key decisions with the alternatives rejected: audio kept as files rather than inside the database, one table for species and noise, and location values in their own typed table. It ends with known limits and open work, including how a hydrophone array is stored ([task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102)).
+
+**Goal 1 AI Detector Specs.** [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md) defines what the AI must do, which is listen for a whale call from a hydrophone, label what kind of whale made the call, and save the recording, timestamp, and hydrophone ID. It is trained using three different audio classes, the recorded audio of some whale species (all audio must be of the same species), the ambient noise of water with nothing disturbing it, and audio of what ships sound like from underwater. The ambient and boat audio is provide a baseline for what it can hear, so that it can ignore it whenever it is heard. The model is trained to recognize a single whale, as whale calls vary in individual noise length and frequency, so keeping the audio it looks for specific allows the AI to be more certain of hearing what we're looking for. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [story:#10](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/10), [story:#11](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/11), [story:#12](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/12), [story:#13](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/), [task:#63](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/63))
+
+**Goal 1 AI Detector Design.** [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) explains how the prototype fits into the specifications. It takes in data from the database, whale calls, ambient audio, and boat noise audio, and uses it to train the AI to detect whale calls while teaching it to ignore the other noise classes. Once it hears a whale, it records the audio of the whale, while also saving the required information, before sending it off to the locator so that it can do its calculations. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [task:#58](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/58), [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70))
+
+### Goal 1: AI Detector
+
+*Author: Matthew Brambila*
+
+#### Requirements
+
+The detector is responsible for answering whether a given noise is belongs to a specific whale. It is Goal 1 of the project, and it uses machine learning in order to make a guess on if it is hearing the whale it is trained for. The reason it can only be trained for one whale for each model is because whales have various differences between their calls, such as the length of each noise and the frequency at which they are made. Trying to train multiple models with this inn mind can cause the model to be too sensitive, as it doesn't fully understand what it is that it should be looking for. By running multiple models at once, it can allow them to be more certain that it is hearing what it is trained for. The work is split into five user stories, one for each objective in Section 2: a database with training data (Objective 1.1), general noise recognition (Objective 1.2), differentiation between whale species (Objective 1.3), distinction between whale calls and other noises that could be heard in the sea (Objective 1.4), and audio and information saving (Objective 1.5). The full specification is in [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md), and each story links to its issue on GitHub.
+
+For this semester, the detector works on prerecorded audio, where the audio classification is already known. It listens for a whale of its given species to make a call, while ignoring other noises that are likely to be picked up. There are a few issues that we had to leave out for now: real hydrophone hardware, real-time streaming, and multiple whales calling at once. We left these out as our team does not have access to any hydrophones, as one semester is not enough time to fully implement our project. These are planned for CPSC 491, when the detector will be connected to a real hydrophone.
+
+The detector has three functional requirements, with each having a story alongside it. When attempting to determine a whale call over empty noise, it should be able to determine it with at least 80% accuracy (Objective 1.2). When it correctly determines that it is hearing a whale call, it should be able to return with at least 75% accuracy what the species of the whale is (Objective 1.3). Finally, when listening for a whale against a boat making noise, it should be able to determine with 85% accuracy the correct output (Objective 1.4). We chose these targets as they are tight enough to prove the detector is able to make an informed decision over random guesswork, while still having some leeway for misinterpretations. 
+
+#### Requirements Traceability
+
+Below is a table with the seven functional requirements associated with the detectors. It shows where each requirement was tied to its story, and what test is ran in order to verify that it. Continuous integration runs each test on every pull request, ensuring that any code changes don't worsen the model into underperforming.
+
+| Req. | Requirement (short) | Story | Test | Results |
+|---|---|---|---|---|
+| FR-1 | Detector recognizes whale call | Objective 1.2 | `test_detection_quiet_water.py` | Pass |
+| FR-2 | Audio clip, time, hydrophone ID are all saved | Objective 1.5 | *create test later* | N/A |
+| FR-3 | Identify species correctly upon detection | Objective 1.3 | `test_species_identification.py` | N/A |
+| FR-4 | Ignore boat noises | Objective 1.4 | `test_detection_boat_noise.py` | Pass |
+| FR-5 | 80% accurate in simulated quiet water | Objective 1.2 | `test_detection_quiet_water.py` | HB: 100/100 |
+| FR-6 | 85% accurate with simulated boat noises | Objective 1.4 | `test_detection_boat_noise.py` | HB: 100/100 |
+| FR-7 | 75% accurate in differentiating whale species | Objective 1.3 | `test_species_identification.py` | N/A |
+| NFR-1 | Different detector for each species | Objective 1.3 | `test_species_identification.py` | 1/3 |
+| NFR-2 | FR-6 holds true when mixed with boat noises | Objective 1.4 | `test_detection_boat_noise.py` | Pass |
+| NFR-3 | Simulations use untrained audio | Objectives 1.2, 1.3, 1.4 | N/A | N/A |
+| NFR-4 | Every FR tested in CI each PR | all | `.github/workflows/ci.yml` | N/A |
+
+#### Design
+
+In order to be implemented, the detector has to work on the idea that the various noises made in the ocean are unique enough that you can tell the difference between them with enough training. This is why we must train various models to both search for a specific noise while also ignoring others. This keeps the model focused on its singular job, rather than overwhelming it with many jobs and confusing what it must search for.
+
+```mermaid
+flowchart LR
+ subgraph system["AI Detector (prototype/ai-detector/)"]
+        audioConverter["audioConverter"]
+        aiDetector["aiTrainer / aiDetector"]
+  end
+    audioConverter --> aiDetector
+    database[("Database")] -- Audio recordings --> audioConverter
+    aiDetector -. CPSC491: Distance Estimation from detected audio .-> locator["Goal 2: Locator"]
+    liveDetector["Live hydrophone"] -. CPSC491: Audio clip .-> aiDetector
+
+    audioConverter@{ shape: doc}
+    aiDetector@{ shape: doc}
+```
+
+Figure 1 shows the context of where the detector exists in the project. It must first take in audio from the database to build/train the model with. Each data entry has a label associated it with it to clarify if it is an empty noise, a boat noise, or a whale call from which species. After it receives the current entry, it enters the current context and is given to the audioConverter. The converter turns the format of the given audio file (.mp3, .wav, .ogg, or .flac) into an NPZ file. This allows for the detector to visualize the audio, and better interpret what it should be searching for. Each audio is passed through its own converter file dependent on the entry's classification, either `boat_converter.py`, `ambient_converter.py`, or `whale_converter.py` for its respective classification. Once a sufficient number of entries have been converted into an NPZ file, the detector can then start to be trained with them.
+
+The aiTrainer located in `whale_detector.py` reads the NPZ files from the given classifications in order to teach the detector what it should look out for, as well as what it should disregard. While training, the trainer will mix in some synthetic boat audio over the whale "audio" in order to teach itself how hear a whale over a boat. Once a model has been trained and tested, we can use it to detect whale calls using aiDetector, also located in `whale_detector.py`. After hearing a noise, it sends the necessary data for the locator to determine its distance, which is better defined in Goal 2.
+
+```mermaid
+---
+config:
+  theme: default
+---
+flowchart LR
+    hydrophone["Listening Hydrophone"] -- Audio --> aiDetector["AI Detector"]
+    boatNoises["Boat Noises<br>Ambient Noises<br>Whale Species Noises"] -. Trained With .-> aiDetector
+    aiDetector -- Detected Whale --> saveInfo["saveInfo"]
+    saveInfo -- Go Back to Listening --> aiDetector
+    saveInfo --> recordedAudio["Recorded Audio"] & hydrophoneID["Hydrophone ID"] & timestamp["Timestamp"] & species["Species"]
+    aiDetector -- Heard Boat/Ambience --> aiDetector
+
+     hydrophone
+     aiDetector
+     boatNoises
+     recordedAudio
+     hydrophoneID
+     timestamp
+     species
+```
+
+Figure 2 shows us how the data moves after it has been trained. The detector listens for live audio continuously. If it hears any ambient or boat noises, it simply ignores it and goes back to listening for a whale call. Upon hearing a whale call it uses saveInfo in order to save the information for the locator. This includes the recorded audio, the time it was recorded, the ID of the hydrophone it's located at, and what species model picked it up. Afterwards, it goes back to listening for more whale calls. However, we are not able to listen for whales live at this point in time, so the audio used is all prerecorded and separated from the training audio. Both diagrams were created for [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70).
+
+Hydrophones record audio by turning water pressure into electrical signals which are then measured by an audio interface thousands of times a second. Each measurement is a number, and a recording is a long list of these numbers. Each model has their sample rate already determined from the frequency their calls exist at. They also have a window for how long they look at the noise, also specific to each whale and dependent on the length of each individual noise in a call. For this example, I'll be using humpback whales, whose sample rate is eight thousand samples a second, and a window length of four seconds. The detector holds a buffer of the last 4 seconds, and every 2 seconds it takes a copy of the buffer to score.
+
+A list of numbers is difficult to read for patterns, so the detector converts each window into a spectrogram, to show the frequencies currently present. It starts by cleaning up the window to match the sample rate it was trained on, removing differences in recording level. The window is sliced into overlapping 250 millisecond frames, 62.5 milliseconds apart, and each frame is broken into 64 frequency bands spaced the way hearing works, from 20 to 3,500 Hz. The result is a grid of 64 bands by 65 time steps with a call appearing as a bright shape, such as a rising sweep. Next we adapt to the steady background level in the bands, so that constant noises (such as a boat's hum) will disappear in the background, while something that changes, like a call, will stand out. Lastly, we standardize the grid so that it is scaled with a mean and spread measured by the training data, so the values are in the range the network expects. 
+
+The picture created above goes into a small convolutional neural network, which is a stack of pattern detectors. During training, the model saw thousands of labelled pictures of whale calls, boat noises, and quiet water, and adjusted the internal numbers until its answers matched the labels. Four different layers slide "filters"  over the grid to respond to different features of the graph, so that it can see if it matches the whale calls. Then it turns these numbers into a probability about how closely the picture resembled the whale calls.
+
+The probability isn't a decision however, as there could be outliers we need to look for to ensure we're listening to a whale call. There's a threshold of 1% so that non-whale validation windows score above it. The last three scores are averaged, so one odd window won't raise an alert. Finally, a detection occurs when the average crosses the threshold. It ends only when the average falls well below it (to 70% of it), so one call doesn't become several events. When an event ends, it is saved and sent to the locator. 
+
+#### Alternatives Considered
+
+**One For All Model.** We originally considered creating a singular model that was trained for many whale species. We had decided to go against this as this would lead to the model being more sensitive to noises, and returning positive for noises outside of whale calls. Using multiple models instead also allows for them to individually run faster, as they can split the work looking over their training data to see if they are listening to a whale. 
+
+#### Implementation
+
+The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. NumPy was used for a variety of functions, such as creating a buffer window for evaluating the model, testing for silence and scaling the window, subtracting the training mean and dividing it by training standard deviation to see if the audio is in scope, and averages a few probabilities so that one noisy event won't trigger an alert to detect a noise. Librosa was used match the the device's sample rate to the one used for the model when training, and turning the window into a spectogram to supress steady background noise, like a boat. Soundfile was used to help read from the hydrophone, and deliver the recorded audio. Finally, Torch was used to score the likelihood (from 0 to 1) that the current window holds a whale call.
+
+#### Testing and Results
+
+#### Audio Detection Results
+
+#### Development History
+
+The first real step in our development getting the objectives to be more clearly defined after receiving some feedback on them ([#7](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/)). What this meant was adding on measurable goals for some of our objectives, and adding a story under Goal 1's epic for each of the five objectives associated with it. Sprint 1 was difficult for us, as we were still finding our footing with how to use GitHub in a new context. All of our proposal work had been accomplished in a Google Doc rather than a repository, unassigned issues being created after the sprint was over, and none of our stories having an owner assigned to them. So we moved the stories for Objectives 1.1 through 1.5 into Sprint 2, assigning owners, a priority, and story points. During Sprint 2, I had completed the wiring for the AI detector. However in my inexperience, I had only used a single branch (`feature/10-noise-detection`) to create all the files. I had first started by creating the conversion files, starting with the boat, and then the whales. I had then created the ai trainer to start getting the model built. After building the model, I created a file to help evaluate how well the ai was working, only to find it running somewhat poorly. The thing help the detector was the ambience converter, as it helped erase the empty noise from being seen as a part of the whale call. The creation of the detector was the first time I had delved into machine learning, so I had to learn how machines best interpret audio data. The only design change came, when it was time to train with multiple whales in mind. Originally, I had planned on using a single model for all three whales, but later realized during testing that this only harms the model from being able to accurately distinguish the data. So I had switched over to the multi-model format to keep its integrity. 
+
+#### CPSC 491 Plan for Detector
+
+| Work Item | Why | How it Will be Tested |
+|---|---|---|
+| Several Species Models Simultaneously | Current development has only been able to hold one model at a time | Replay single species recordings, with each model firing on its respective species. Measure cross firing, and total CPU load on edge device |
+| Edge Speed and long run stability | Never run on a real device | real time factor under 1 (audio seconds processed per second); a 24-72 hour soak test watching memory, dropped audio buffers and disk use |
+| Fault handling | Field systems can lose audio, disk space, and power | unplug interface mid run, fill the disk, power-cycle: must recover, log it, and flags gaps |
+| Agree to clip sample rate | The locator and detector use varying kHz | Integration test that the clip rate equals the locator's expected rate, or is converted in one defined place |
+| Real multi-hydrophone with known positions | proves the chain works | any dataset with known source positions |
+
 ### Goal 2: Locator
 
 *Author: Aylani Tran*
@@ -612,6 +730,8 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 **Isabel Gargallo** I used Copilot during Sprint 2 through Sprint 4 to assist with proposal drafting, editing, and project documentation task. Approximately 20% of proposal-related work was AI-assisted, primarily for organizational suggestions, wording improvements, and revision support. All final text was reviewed, edited and validated against course requirements and repository documentation before submission. 
 
 **Max Kwatcher (Goal 3 database)** I used Claude from Sprint 2 through Sprint 4 as well. Until this sprint, I was using Claude purely in the context of a chat window and then moving files and content around by hand. For this sprint I took the plunge and purchased a monthly subscription allowing Claude to directly manipulate the project repo and its files. Using Claude I generated the various design and specification documents related to the database. Claude also helped guide me in terms of keeping track of where I needed to make changes especially with regards to the proposal. Like Lani, I also used Claude to draft pull request messages which I found to be a particular timesaver after writing them by hand for the two sprints I did not have a paid subscription. 
+
+**Matthew Brambila (Goal 1 AI Detector).** I used Claude from Sprint 2 to Sprint 4. As I was inexperienced with machine learning, I had Claude take the lead in developing the code, while trying to figure out why it built the detector the way it did. I learned that part of how it worked was reliant on the frequencies it would need to hear, so I made sure I did research on the three whale species in regards to their calls. This research included what frequencies they exist at and how long the length of each individual noise lasts for in that species. I also used Claude to write the test files for the created models to ensure they are passing the functional requirements. Claude also explained what would still need to be completed in CPSC 491 to get the project fully online. Sprint 2 saw the most use with about 70% being done by Claude. Sprint 3 saw the least, with Claude only being used for clarifications and never directly writing anything itself, about 5%. Finally Sprint 4 had Claude be used for about 30% of the work. 
 
 ## 8. References
 
