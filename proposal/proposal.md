@@ -217,11 +217,15 @@ Below is a table with the seven functional requirements associated with the dete
 |---|---|---|---|---|
 | FR-1 | Detector recognizes whale call | Objective 1.2 | `test_detection_quiet_water.py` | Pass |
 | FR-2 | Audio clip, time, hydrophone ID are all saved | Objective 1.5 | *create test later* | N/A |
-| FR-3 | Identify species correctly upon detection | Objective 1. | `test_species_identification.py` | N/A |
-| FR-4 | Ignore boat noises | Objective 1. | `test_detection_boat_noise.py` | Pass |
-| FR-5 | 80% accurate in simulated quiet water | Objective 1. | `test_detection_quiet_water.py` | HB: 100/100 |
-| FR-6 | 85% accurate with simulated boat noises | Objective 1. | `test_detection_boat_noise.py` | HB: 100/100 |
-| FR-7 | 75% accurate in differentiating whale species | Objective 1. | `test_species_identification.py` | N/A |
+| FR-3 | Identify species correctly upon detection | Objective 1.3 | `test_species_identification.py` | N/A |
+| FR-4 | Ignore boat noises | Objective 1.4 | `test_detection_boat_noise.py` | Pass |
+| FR-5 | 80% accurate in simulated quiet water | Objective 1.2 | `test_detection_quiet_water.py` | HB: 100/100 |
+| FR-6 | 85% accurate with simulated boat noises | Objective 1.4 | `test_detection_boat_noise.py` | HB: 100/100 |
+| FR-7 | 75% accurate in differentiating whale species | Objective 1.3 | `test_species_identification.py` | N/A |
+| NFR-1 | Different detector for each species | Objective 1.3 | `test_species_identification.py` | 1/3 |
+| NFR-2 | FR-6 holds true when mixed with boat noises | Objective 1.4 | `test_detection_boat_noise.py` | Pass |
+| NFR-3 | Simulations use untrained audio | Objectives 1.2, 1.3, 1.4 | N/A | N/A |
+| NFR-4 | Every FR tested in CI each PR | all | `.github/workflows/ci.yml` | N/A |
 
 #### Design
 
