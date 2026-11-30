@@ -150,7 +150,11 @@ Calls reach each hydrophone at slightly different times, and those differences a
 > Describe the expected activities to achieve the stated goals, e.g.,
 > software development process.
 
-〈Your environment, resources, and planned activities.〉
+**Environment.** WILS is developed on the team members' own computers, since no special hardware is needed this semester. All code is written in Python, with its dependencies pinned in `prototype/requirements.txt`. NumPy and SciPy for the signal processing and the locator's least squares search, librosa and soundfile for reading audio and building spectrograms, PyTorch for the detector's neural network, and matplotlib for the demonstrations. Tests are written with pytest. The detector is also trained on these laptops, using only the CPU. This works because each species has its own model, but it limits how large the model can grow and how many training runs we can try. The database runs as a Postgres 16 server in a Docker container, defined in `docker_compose.yaml` and set up by the scripts in `db/init/`, so every teammate gets the same database with one command. Settings such as the database credentials and the folder for saved calls come from a `.env` file, so no secrets are committed.
+
+**Resources.** The code, documents and project board live in one GitHub repository. GitHub Actions runs two jobs on every pull request, both using Python 3.12 on Ubuntu. A set of repository checks, which confirm that every document names its issues, every link resolves, and no credentials are committed, and the full prototype test suite. The most important outside resource is recorded whale audio. To train the detector, we need at least 200 labeled clips for each of at least three whale species (humpback, blue and North Atlantic right whale) and for boat noise and ambient ocean noise. We have not yet chosen which public datasets will supply them; that choice, along with checking that their licenses allow our use, is an open question in the Goal 3 specification. Until then, the detector's pipeline can generate synthetic stand in audio to test itself, and the locator works on simulated recordings where the whale's true position is known. Whether we use real hydrophone hardware in CPSC 491 or stay with existing multi-hydrophone recordings is also undecided, and depends on budget and on finding a suitable dataset. The skills this project needs are digital signal processing (cross-correlation, time difference of arrival, spectrograms), deep learning for audio classification, relational database design, and software engineering practices such as testing and code review. Several of these are new to the team, and we are learning them as we build.
+
+**Planned activities.** We follow an agile process in four two week sprints, tracking work as GitHub issues. Each goal in Section 2 is an epic, and each objective is a user story with acceptance criteria, an owner, a priority and story points. Smaller pieces of work are tasks, listed in the table at the end of this section. Code and documents move through a Gitflow branching model. Each issue gets its own branch, and every change reaches `develop` through a pull request that links its issue, discloses any AI use, passes CI, and is approved by a teammate who did not write it. The team meets weekly on discord, in addition to the class sprint meetings, and closes each sprint with a written review in `docs/sprint-reviews/`. This semester covers the proposal and prototype v0. Full implementation follows in CPSC 491 on the timeline in Section 6.
 
 **Diagrams belong in this section.** Include at minimum a high-level
 architecture diagram and a system (context) diagram; add the ER/EER model and
@@ -159,12 +163,6 @@ building and what it depends on. Draw them with any graphical tool
 (Lucidchart, draw.io, Miro, Mermaid, ERDPlus, Figma), keep the authoritative
 copies in `docs/design/` with both editable source and exported image, and
 reference them here.
-
-〈Number every figure, caption it, and point at it from the prose — "Figure 1
-shows the three deployment tiers and the trust boundary between them." A
-figure the text never mentions is decoration. See `docs/design/DIAGRAMS.md`
-for tools, conventions, and the rule that every box and arrow must be
-verified against reality.〉
 
 ### Specification and design documents
 
@@ -182,7 +180,6 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 | [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) | design | Goal 1 AI Detector: system context, components, data model, data flow | #8, #10, #11, #12, #13, #58 |
 | [docs/specs/goal-3-database.md](../docs/specs/goal-3-database.md) | specification | Goal 3 database: schema, setup, ingestion, training data, saved calls | #95, #96, #97, #98, #99, #100 |
 | [docs/design/database-design.md](../docs/design/database-design.md) | design | Goal 3 database: system context, components, ER diagram and table rationale, data flow, key decisions, known limits | #95, #96, #97, #98, #99, #100, #102 |
-| 〈docs/design/architecture.md〉 | design | 〈system architecture + data model〉 | 〈#n〉 |
 
 **Goal 2 locator specification.** [goal-2-locator.md](../docs/specs/goal-2-locator.md) defines what the locator must do: estimate the direction of a whale call from two hydrophones and its distance from four, using the speed of sound in seawater. It sets the scope (2-D, simulated recordings in CPSC 490), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check with the prototype's tests, and open questions such as the dataset's 2 kHz sample rate ([task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41)).
 
@@ -677,11 +674,21 @@ G8 fails if such an issue exists that this section does not link.
 | [task:#51](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/51) | task | Fix reference [1] in the prototype README | Goal 2 | Aylani | Sprint 3 |
 | [task:#52](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/52) | task | Sprint 3 review | — | Aylani | Sprint 3 |
 | [task:#53](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/53) | task | List work items in proposal §4 | — | Aylani | Sprint 3 |
+| [task:#66](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/66) | task | Create a diagram of the database | #57 | Max | Sprint 3 |
+| [task:#67](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/67) | task | Diagram demonstrating the full working model | #57 | — | Sprint 3 |
 | [task:#75](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/75) | task | Make test scenarios for Objective 2.3 | Objective 2.3 | Max | Sprint 4 |
 | [task:#76](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/76) | task | Run the locator through the test scenarios | Objective 2.3 | Max | Sprint 4 |
 | [task:#77](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/77) | task | Build a demo of the direction detection logic | Objective 2.3 | Max | Sprint 4 |
+| [task:#56](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/56) | task | Fill the database with whale calls, ambient noise and boat noise | Objective 1.1 | — | Sprint 4 |
+| [task:#87](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/87) | task | Add additional goals to proposal §2 | — | Max | Sprint 4 |
 | [task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101) | task | Write the Goal 3 specification | Goal 3 | Max | Sprint 4 |
 | [task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102) | task | Database design doc | Goal 3 | Max | Sprint 4 |
+| [task:#104](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/104) | task | Section 4 introduction | — | Max | Sprint 4 |
+| [task:#57](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/57) | task | Create diagrams of the project | — | — | — |
+| [task:#61](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/61) | task | Remerge main into develop | — | — | — |
+| [task:#68](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/68) | task | §3: Design and diagrams | — | — | — |
+| [task:#71](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/71) | task | Fill section 4 of the proposal | — | Max | — |
+| [task:#84](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/84) | task | Add the environment and resources for the AI | — | Matt | — |
 
 ## 5. Project Outcomes
 When completed, the Whale Idenfitication and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
@@ -697,12 +704,6 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 
 > Identifies tasks (project objectives) to be performed, milestones to be
 > met, and the estimated number of hours for each task.
-
-〈**This is the plan for CPSC 491 next semester — the implementation timeline,
-not this semester's proposal work.** Identify the tasks (your objectives from
-§2), the milestones, and the estimated hours for each, in the order they will
-be built. State the assumptions it rests on (sponsor availability, data
-access, hardware).〉
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
@@ -721,10 +722,6 @@ access, hardware).〉
 | Save detected calls (Objective 3.5) | A detected call row has its timestamp and hydrophone ID | Max Kwatcher + Matthew Brambila | 8 | Phase 3 (weeks 7–9) |
 | Database tests in CI (Objective 3.5) | Bad rows (end before start, confidence outside 0–1, duplicate path) are rejected, and CI runs the tests against Postgres | Max Kwatcher | 10 | Phases 3–4 (weeks 7–13) |
 | **Total (database)** | | | **70** | |
-
-〈Do **not** put this fall's four proposal sprints here — those live on the
-project board and in `docs/sprint-reviews/`. This section answers "how does
-the system actually get built next semester?"〉
 
 ## 7. AI Usage
 
