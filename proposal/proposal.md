@@ -265,13 +265,19 @@ Possibly explain behind how it detects the audio
 
 #### Alternatives Considered
 
+**One For All Model.** We originally considered creating a singular model that was trained for many whale species. We had decided to go against this as this would lead to the model being more sensitive to noises, and returning positive for noises outside of whale calls. Using multiple models instead also allows for them to individually run faster, as they can split the work looking over their training data to see if they are listening to a whale. 
+
 #### Implementation
+
+The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. 
 
 #### Testing and Results
 
 #### Audio Detection Results
 
 #### Development History
+
+The first real step in our development getting the objectives to be more clearly defined after receiving some feedback on them ([#7](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/)). What this meant was adding on measurable goals for some of our objectives, and adding a story under Goal 1's epic for each of the five objectives associated with it. Sprint 1 was difficult for us, as we were still finding our footing with how to use GitHub in a new context. All of our proposal work had been accomplished in a Google Doc rather than a repository, unassigned issues being created after the sprint was over, and none of our stories having an owner assigned to them. So we moved the stories for Objectives 1.1 through 1.5 into Sprint 2, assigning owners, a priority, and story points. During Sprint 2, I had completed the wiring for the AI detector. However in my inexperience, I had only used a single branch (`feature/10-noise-detection`) to create all the files. I had first started by creating the conversion files, starting with the boat, and then the whales. I had then created the ai trainer to start getting the model built. After building the model, I created a file to help evaluate how well the ai was working, only to find it running somewhat poorly. The thing help the detector was the ambience converter, as it helped erase the empty noise from being seen as a part of the whale call. The creation of the detector was the first time I had delved into machine learning, so I had to learn how machines best interpret audio data. The only design change came, when it was time to train with multiple whales in mind. Originally, I had planned on using a single model for all three whales, but later realized during testing that this only harms the model from being able to accurately distinguish the data. So I had switched over to the multi-model format to keep its integrity. 
 
 #### CPSC 491 Plan for Detector
 
