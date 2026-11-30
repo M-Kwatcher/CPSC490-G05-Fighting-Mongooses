@@ -386,6 +386,8 @@ the system actually get built next semester?"〉
 〈Your disclosure. Naming the tool is not disclosure — name what it drafted,
 what fraction of each artifact was AI-assisted, and how you verified it.〉
 
+**Matthew Brambila (Goal 1 AI Detector).** I used Claude from Sprint 2 to Sprint 4. As I was inexperienced with machine learning, I had Claude take the lead in developing the code, while trying to figure out why it built the detector the way it did. I learned that part of how it worked was reliant on the frequencies it would need to hear, so I made sure I did research on the three whale species in regards to their calls. This research included what frequencies they exist at and how long the length of each individual noise lasts for in that species. I also used Claude to write the test files for the created models to ensure they are passing the functional requirements. Claude also explained what would still need to be completed in CPSC 491 to get the project fully online. Sprint 2 saw the most use with about 70% being done by Claude. Sprint 3 saw the least, with Claude only being used for clarifications and never directly writing anything itself, about 5%. Finally Sprint 4 had Claude be used for about 30% of the work. 
+
 ## 8. References
 
 [1] M. L. Garcia, I. Tolkova, S. Madhusudhana, A. Rahaman, C. S. Baker, C. A. Mayo, C. A. Hudak, and H. Klinck, "Acoustic abundance estimation for critically endangered North Atlantic right whales in Cape Cod Bay, Massachusetts, USA," *Endangered Species Research*, vol. 56, pp. 101–115, 2025, doi: 10.3354/esr01384.
