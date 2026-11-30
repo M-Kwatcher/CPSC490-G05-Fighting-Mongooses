@@ -258,10 +258,7 @@ flowchart LR
 
 Figure 2 shows us how the data moves after it has been trained. The detector listens for live audio continuously. If it hears any ambient or boat noises, it simply ignores it and goes back to listening for a whale call. Upon hearing a whale call it uses saveInfo in order to save the information for the locator. This includes the recorded audio, the time it was recorded, the ID of the hydrophone it's located at, and what species model picked it up. Afterwards, it goes back to listening for more whale calls. However, we are not able to listen for whales live at this point in time, so the audio used is all prerecorded and separated from the training audio. Both diagrams were created for [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70).
 
-**go into more depth about how live audio is listened to**
-
-#### Worked Example
-Possibly explain behind how it detects the audio
+Hydrophones record audio by turning water pressure into electrical signals which are then measured by an audio interface thousands of times a second. Each measurement is a number, and a recording is a long list of these numbers. Each model has their sample rate already determined from the frequency their calls exist at. They also have a window for how long they look at the noise, also specific to each whale and dependent on the length of each individual noise in a call. For this example, I'll be using humpback whales, whose sample rate is eight thousand samples a second, and a window length of four seconds. 
 
 #### Alternatives Considered
 
@@ -269,7 +266,7 @@ Possibly explain behind how it detects the audio
 
 #### Implementation
 
-The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. 
+The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. NumPy was used for a variety of functions, such as creating a buffer window for evaluating the model, testing for silence and scaling the window, subtracting the training mean and dividing it by training standard deviation to see if the audio is in scope, and averages a few probabilities so that one noisy event won't trigger an alert to detect a noise. Librosa was used match the the device's sample rate to the one used for the model when training, and turning the window into a spectogram to supress steady background noise, like a boat. Soundfile was used to help read from the hydrophone, and deliver the recorded audio. Finally, Torch was used to score the likelihood (from 0 to 1) that the current window holds a whale call.
 
 #### Testing and Results
 
