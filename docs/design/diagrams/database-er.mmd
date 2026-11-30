@@ -1,0 +1,58 @@
+erDiagram
+  audio_sources |o--o{ audio_files : "source of"
+  audio_files ||--o{ annotations : "labeled by"
+  species_classes ||--o{ annotations : classifies
+  annotations ||..o{ localizations : "located as"
+
+  species_classes {
+    uuid id PK
+    varchar common_name UK
+    varchar scientific_name
+    class_category category
+    text description
+  }
+
+  audio_sources {
+    uuid id PK
+    varchar station_name
+    numeric latitude
+    numeric longitude
+    numeric depth_meters
+    text hardware_info
+  }
+
+  audio_files {
+    uuid id PK
+    uuid source_id FK
+    text storage_path UK
+    varchar file_format
+    real duration_seconds
+    int sample_rate_hz
+    int channels
+    varchar md5_checksum
+    timestamptz recorded_at
+  }
+
+  annotations {
+    uuid id PK
+    uuid audio_file_id FK
+    uuid class_id FK
+    real start_time_seconds
+    real end_time_seconds
+    real min_frequency_hz
+    real max_frequency_hz
+    real confidence_score
+    dataset_split split
+    text annotator_info
+    jsonb metadata
+  }
+
+  localizations {
+    uuid id PK
+    uuid annotation_id FK
+    real direction_deg
+    real x_m
+    real y_m
+    real distance_m
+    int n_hydrophones
+  }
