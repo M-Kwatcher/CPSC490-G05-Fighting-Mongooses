@@ -211,6 +211,18 @@ The detector has three functional requirements, with each having a story alongsi
 
 #### Requirements Traceability
 
+Below is a table with the seven functional requirements associated with the detectors. It shows where each requirement was tied to its story, and what test is ran in order to verify that it. Continuous integration runs each test on every pull request, ensuring that any code changes don't worsen the model into underperforming.
+
+| Req. | Requirement (short) | Story | Test | Results |
+|---|---|---|---|---|
+| FR-1 | Detector recognizes whale call | Objective 1.2 | `test_detection_quiet_water.py` | Pass |
+| FR-2 | Audio clip, time, hydrophone ID are all saved | Objective 1.5 | *create test later* | N/A |
+| FR-3 | Identify species correctly upon detection | Objective 1. | `test_species_identification.py` | N/A |
+| FR-4 | Ignore boat noises | Objective 1. | `test_detection_boat_noise.py` | Pass |
+| FR-5 | 80% accurate in simulated quiet water | Objective 1. | `test_detection_quiet_water.py` | HB: 100/100 |
+| FR-6 | 85% accurate with simulated boat noises | Objective 1. | `test_detection_boat_noise.py` | HB: 100/100 |
+| FR-7 | 75% accurate in differentiating whale species | Objective 1. | `test_species_identification.py` | N/A |
+
 #### Design
 
 In order to be implemented, the detector has to work on the idea that the various noises made in the ocean are unique enough that you can tell the difference between them with enough training. This is why we must train various models to both search for a specific noise while also ignoring others. This keeps the model focused on its singular job, rather than overwhelming it with many jobs and confusing what it must search for.
