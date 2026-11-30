@@ -1,0 +1,9 @@
+flowchart LR
+  F[Audio files and labels] -.->|ingest| AF[audio_sources<br/>audio_files]
+  F -.->|ingest| AN[annotations]
+  SC[species_classes<br/>seeded] --> AN
+  AF --> AN
+  AN -.->|filter by class and split| T[Detector training]
+  D[Detector output] -.->|new annotation| AN
+  AN -.->|CPSC 491| L[localizations]
+  LOC[Locator output] -.->|direction, distance| L

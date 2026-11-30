@@ -1,0 +1,8 @@
+flowchart LR
+  data([Recordings and labels<br/>from datasets]) -.->|ingestion script| db
+  subgraph ours["Database (docker_compose.yaml, db/init/)"]
+    db[(Postgres 16<br/>whale_acoustics)]
+  end
+  db -.->|training clips by class and split| det[AI detector<br/>Goal 1]
+  det -.->|detected calls| db
+  loc[Locator<br/>Goal 2] -.->|CPSC 491: located calls| db
