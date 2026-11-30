@@ -164,12 +164,6 @@ building and what it depends on. Draw them with any graphical tool
 copies in `docs/design/` with both editable source and exported image, and
 reference them here.
 
-〈Number every figure, caption it, and point at it from the prose — "Figure 1
-shows the three deployment tiers and the trust boundary between them." A
-figure the text never mentions is decoration. See `docs/design/DIAGRAMS.md`
-for tools, conventions, and the rule that every box and arrow must be
-verified against reality.〉
-
 ### Specification and design documents
 
 **Every specification and design document the team writes is listed here**
@@ -184,7 +178,6 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 | [docs/design/locator-design.md](../docs/design/locator-design.md) | design | Goal 2 locator: system context, components, data model, data flow, key decisions, known limits | #14, #15, #16, #18, #49 |
 | [docs/specs/goal-3-database.md](../docs/specs/goal-3-database.md) | specification | Goal 3 database: schema, setup, ingestion, training data, saved calls | #95, #96, #97, #98, #99, #100 |
 | [docs/design/database-design.md](../docs/design/database-design.md) | design | Goal 3 database: system context, components, ER diagram and table rationale, data flow, key decisions, known limits | #95, #96, #97, #98, #99, #100, #102 |
-| 〈docs/design/architecture.md〉 | design | 〈system architecture + data model〉 | 〈#n〉 |
 
 **Goal 2 locator specification.** [goal-2-locator.md](../docs/specs/goal-2-locator.md) defines what the locator must do: estimate the direction of a whale call from two hydrophones and its distance from four, using the speed of sound in seawater. It sets the scope (2-D, simulated recordings in CPSC 490), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check with the prototype's tests, and open questions such as the dataset's 2 kHz sample rate ([task:#41](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/41)).
 
@@ -193,14 +186,6 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 **Goal 3 database specification.** [goal-3-database.md](../docs/specs/goal-3-database.md) defines what the database must do: hold the recordings' details, the labeled calls the detector trains on, and the detected and located calls the system produces. It sets the scope (a local Postgres container, with audio kept outside the database), the functional and non-functional requirements traced to each story, acceptance criteria a teammate can check from a fresh clone, and open questions such as how recordings from a multi-hydrophone array are grouped ([task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101)).
 
 **Goal 3 database design.** [database-design.md](../docs/design/database-design.md) explains how the database is built. It places the Postgres container between the data, the detector and the locator, describes the setup scripts and the planned ingestion and data-access code, and gives the ER diagram with a table-by-table rationale for `species_classes`, `audio_sources`, `audio_files`, `annotations` and the planned `localizations` table. It records the key decisions with the alternatives rejected: audio kept as files rather than inside the database, one table for species and noise, and location values in their own typed table. It ends with known limits and open work, including how a hydrophone array is stored ([task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102)).
-
-〈The scaffold ships `docs/specs/example-spec.md` and
-`docs/design/example-design.md` as worked examples — read them, then delete
-them once you have your own, and list yours here.〉
-
-〈Replace these rows with your own. Each document names its epic and stories
-in its own first lines too (gate G2), so the trail runs both ways.〉
-
 ### Goal 2: Locator
 
 *Author: Aylani Tran*
@@ -571,12 +556,21 @@ G8 fails if such an issue exists that this section does not link.
 | [task:#51](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/51) | task | Fix reference [1] in the prototype README | Goal 2 | Aylani | Sprint 3 |
 | [task:#52](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/52) | task | Sprint 3 review | — | Aylani | Sprint 3 |
 | [task:#53](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/53) | task | List work items in proposal §4 | — | Aylani | Sprint 3 |
+| [task:#66](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/66) | task | Create a diagram of the database | #57 | Max | Sprint 3 |
+| [task:#67](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/67) | task | Diagram demonstrating the full working model | #57 | — | Sprint 3 |
 | [task:#75](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/75) | task | Make test scenarios for Objective 2.3 | Objective 2.3 | Max | Sprint 4 |
 | [task:#76](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/76) | task | Run the locator through the test scenarios | Objective 2.3 | Max | Sprint 4 |
 | [task:#77](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/77) | task | Build a demo of the direction detection logic | Objective 2.3 | Max | Sprint 4 |
+| [task:#56](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/56) | task | Fill the database with whale calls, ambient noise and boat noise | Objective 1.1 | — | Sprint 4 |
+| [task:#87](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/87) | task | Add additional goals to proposal §2 | — | Max | Sprint 4 |
 | [task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101) | task | Write the Goal 3 specification | Goal 3 | Max | Sprint 4 |
 | [task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102) | task | Database design doc | Goal 3 | Max | Sprint 4 |
 | [task:#104](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/104) | task | Section 4 introduction | — | Max | Sprint 4 |
+| [task:#57](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/57) | task | Create diagrams of the project | — | — | — |
+| [task:#61](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/61) | task | Remerge main into develop | — | — | — |
+| [task:#68](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/68) | task | §3: Design and diagrams | — | — | — |
+| [task:#71](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/71) | task | Fill section 4 of the proposal | — | Max | — |
+| [task:#84](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/84) | task | Add the environment and resources for the AI | — | Matt | — |
 
 ## 5. Project Outcomes
 When completed, the Whale Idenfitication and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
@@ -592,12 +586,6 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 
 > Identifies tasks (project objectives) to be performed, milestones to be
 > met, and the estimated number of hours for each task.
-
-〈**This is the plan for CPSC 491 next semester — the implementation timeline,
-not this semester's proposal work.** Identify the tasks (your objectives from
-§2), the milestones, and the estimated hours for each, in the order they will
-be built. State the assumptions it rests on (sponsor availability, data
-access, hardware).〉
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
@@ -616,10 +604,6 @@ access, hardware).〉
 | Save detected calls (Objective 3.5) | A detected call row has its timestamp and hydrophone ID | Max Kwatcher + Matthew Brambila | 8 | Phase 3 (weeks 7–9) |
 | Database tests in CI (Objective 3.5) | Bad rows (end before start, confidence outside 0–1, duplicate path) are rejected, and CI runs the tests against Postgres | Max Kwatcher | 10 | Phases 3–4 (weeks 7–13) |
 | **Total (database)** | | | **70** | |
-
-〈Do **not** put this fall's four proposal sprints here — those live on the
-project board and in `docs/sprint-reviews/`. This section answers "how does
-the system actually get built next semester?"〉
 
 ## 7. AI Usage
 
