@@ -479,19 +479,10 @@ G8 fails if such an issue exists that this section does not link.
 | [task:#77](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/77) | task | Build a demo of the direction detection logic | Objective 2.3 | Max | Sprint 4 |
 
 ## 5. Project Outcomes
+When completed, the Whale Idenfitication and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
 
-> Describe the outcomes or deliverables, e.g., final project report, user
-> manuals, source code, data or database files, etc.
->
-> Note: the deliverables always include the team GitHub repository, which
-> must already contain prototype v0 (a thin end-to-end proof-of-concept,
-> however small, running when this proposal is submitted). Briefly describe
-> what your v0 demonstrates and how to run it.
+The repository currently inlcudes prototype v0, which demonstrates the basic end to end workflow of processing whale audio data through the system. The prototype validates the project's core concept by showing that whale recordings can be analyzed automatically and prepared for future localization functionality. Users can run the prototype by cloning the repository, installing the required dependencies, and following the instructions provided in the repository documentation. 
 
-〈**One or two paragraphs** explaining the project outcome overall — what will
-exist when the project is finished, and what it will let someone do. Keep it
-prose, not a checklist; name the deliverables inside the paragraphs, and say
-briefly what prototype v0 demonstrates today and how to run it.〉
 
 **Goal 2: Locator.** When finished, the locator will take a detected whale call recorded on several hydrophones and report the direction and distance it came from, so researchers can track whales over time and ships can be warned away from them. Its deliverables are the locator source code in `prototype/locator/`, its pytest suite, the scripts that run the scenario and sweep tests, the Goal 2 design document and specification, and, by the end of CPSC 491, located calls saved to the Postgres database in a new `localizations` table. Prototype v0 already works on simulated recordings: it estimates direction within 15° in 19 of 20 scenarios and distance within 10% from 25 m to 500 m in 284 of 288 cases, though it is not yet connected to the detector or the database. To run it, open the `prototype/` folder and run `python -m locator.smoke`, which prints one direction and one distance estimate, or `python -m pytest -q tests` to run all 49 tests, while `python -m locator.scenarios` and `python -m locator.sweep` reproduce the results tables in §4.
 
@@ -522,15 +513,9 @@ the system actually get built next semester?"〉
 
 ## 7. AI Usage
 
-> Per the course AI policy (see the syllabus, Use of AI Tools), disclose the
-> AI tools used in preparing this proposal and the prototype: which tools,
-> for what tasks (e.g., code generation, test writing, debugging,
-> diagramming), and approximately what fraction of each artifact was
-> AI-assisted.
->
-> Reminder: the prose of this proposal must be your own writing. You remain
-> fully responsible for the correctness of all AI-assisted work, including
-> the prototype code.
+**Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
+
+**Isabel Gargallo** I used Copilot during Sprint 2 through Sprint 4 to assist with proposal drafting, editing, and project documentation task. Approximately 20% of proposal-related work was AI-assisted, primarily for organizational suggestions, wording improvements, and revision support. All final text was reviewed, edited and validated against course requirements and repository documentation before submission. 
 
 **Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
 
