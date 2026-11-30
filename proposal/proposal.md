@@ -462,6 +462,87 @@ The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 
 
 **Open problems.** Right now the detector runs on a single channel, but the locator needs every channel. Nothing handles clock sync between the hydrophones yet either. To test the handoff, we will run an integration test that takes detector output, sends it through the locator, and checks the row saved to the database, as listed in the CPSC 491 plan table. This section was written under [task:#89](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/89).
 
+### Goal 3: Database
+
+*Author: Max Kwatcher*
+
+#### Requirements
+
+The database is the part of the system that remembers what was heard. It is Goal 3 of the project, and it stores the details of every recording, the labeled calls and noises the detector (Goal 1) learns from, and the calls the system detects and locates. Without it, the detector and the locator would each keep their own files, and nobody could ask which recording a detected call came from or where that call was located. The work is split into five user stories, one for each objective in Section 2: the schema design (Objective 3.1), a reproducible setup (Objective 3.2), loading recordings (Objective 3.3), giving the detector its training data (Objective 3.4), and saving the system's results (Objective 3.5). The full specification is in [docs/specs/goal-3-database.md](../docs/specs/goal-3-database.md), and each story links to its issue on GitHub.
+
+For this project, the database is a Postgres 16 server running in a local Docker container, created from the schema and seed scripts in `db/init/`. The audio itself is kept as files on disk, and the database records where each file is and what it contains. Several things are deliberately left out: hosting the database anywhere except a local container, user accounts and access control, a user interface or web API for researchers, real-time writes from live hydrophones, and backups of real research data. A single team running a prototype does not need them yet, and none of the goals in Section 2 depend on them.
+
+The database has ten functional requirements, each tied to a story. The schema must hold species and noise classes, recording sources, audio files, annotations and located calls (Objective 3.1). A fresh clone must create the database, with every table and seed row, from one documented command (Objective 3.2). The ingestion script must register each file with its source, format, duration, sample rate, channel count and checksum, must not register the same file twice, and must load at least 200 labeled clips for each of at least three whale species and a noise class (Objective 3.3). The detector must be able to read clips filtered by class and split, with 80–85% of clips used for training and no file appearing in more than one split (Objective 3.4). Finally, every detected call must be saved with its timestamp and hydrophone ID, every located call with its direction and distance, and the database must reject invalid rows, such as an annotation that ends before it starts (Objective 3.5).
+
+The database also has four non-functional requirements. The database name, user and password come from environment variables, so no real credentials are committed. Audio stays outside the database, with only its path and an MD5 checksum stored, because recordings are large and the checksum shows when a file has changed. The rules for valid rows are enforced by the database itself rather than only in Python, because the ingestion script, the detector and the locator will all write to it, and any of them could make a mistake. Finally, every functional requirement will have an automated test that runs on every pull request.
+
+#### Requirements Traceability
+
+The table below ties each requirement to its story and records where it stands today. Unlike the locator, the database has no automated tests yet, so the last column says what exists in the repository rather than a test result.
+
+| Req. | Requirement (short) | Story | Where it stands |
+|-------|-------------|------|-------|
+| FR-1 | Tables for classes, sources, files, annotations, located calls | Objective 3.1 ([#96](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/96)) | Four of five tables exist in `db/init/schema.sql`; `localizations` is designed but not written |
+| FR-2 | One command creates the database from a fresh clone | Objective 3.2 ([#97](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/97)) | `docker_compose.yaml` and `db/init/` exist; not yet verified on two machines |
+| FR-3 | Ingestion registers each file's details and label | Objective 3.3 ([#98](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/98)) | Not started |
+| FR-4 | Re-ingesting a file adds no duplicate | Objective 3.3 | `storage_path` is unique in the schema; no ingestion script yet |
+| FR-5 | ≥ 200 labeled clips per class, ≥ 3 species and a noise class | Objective 3.3 | Five classes seeded; no clips loaded |
+| FR-6 | Read clips by class and split | Objective 3.4 ([#99](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/99)) | `split` column exists; no data-access code yet |
+| FR-7 | 80–85% train; no file in two splits | Objective 3.4 | Not started |
+| FR-8 | Save detected calls with timestamp and hydrophone ID | Objective 3.5 ([#100](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/100)) | Fields exist (`recorded_at`, `start_time_seconds`, `source_id`); detector not connected |
+| FR-9 | Save located calls in `localizations` | Objective 3.5 | Planned for CPSC 491 |
+| FR-10 | Reject invalid rows | Objective 3.5 | `CHECK`, `UNIQUE` and foreign-key rules in `schema.sql` cover every case except a localization with no detection, which needs the new table; untested |
+| NFR-1 | Credentials from environment variables | Objective 3.2 | Met: `docker_compose.yaml` reads them, with examples in `prototype/.env.example` |
+| NFR-2 | Audio outside the database, path and checksum stored | Objective 3.1 | Met by the schema (`storage_path`, `md5_checksum`) |
+| NFR-3 | Rules enforced by the database | Objective 3.5 | Met by the schema for the four existing tables |
+| NFR-4 | Every FR tested in CI on each PR | all | Not started; CI has no Postgres service |
+
+#### Design
+
+The database sits in the middle of the system. Recordings and labels come in from public datasets, the detector reads its training data out and writes detected calls back in, and in CPSC 491 the locator will add the position of each call. Figure 5 shows these connections.
+
+![Figure 5. Database system context. The container and schema exist; every connection to them is planned.](../docs/design/diagrams/database-context.png)
+
+In Figure 5, every arrow is dashed because nothing is connected to the database yet: the detector's converters read audio straight from folders, and the locator works on simulated recordings in memory. The database itself is a Docker container named `whale_db` that keeps its data in a volume, so it survives restarts. When the container starts with an empty volume, Postgres runs the scripts in `db/init/` in alphabetical order: `schema.sql` creates the tables and `seed.sql` adds the five starting classes (humpback, blue and North Atlantic right whales, boat noise, and ambient ocean noise).
+
+![Figure 6. Database ER diagram. Solid relationships exist in `db/init/schema.sql`; the dashed relationship and the `localizations` table are planned for CPSC 491.](../docs/design/diagrams/database-er.png)
+
+Figure 6 shows the four existing tables and the planned fifth. `species_classes` is the list of labels the detector learns to tell apart. It holds whale species and noise types in one table, separated by a `category` column, because the detector treats boat noise as a class just like a species. `audio_sources` says where a recording was made, and only the station name is required, so a dataset that does not publish its location can still be loaded. `audio_files` is a registry of recordings: it stores each file's path, format, duration, sample rate, channel count and checksum, but not the audio itself. `annotations` holds one labeled stretch of a recording, with its class, start and end time, an optional confidence score, and the `split` the clip belongs to. The planned `localizations` table will hold the direction, position and distance the locator works out, with each row linked back to its detection through `annotation_id`.
+
+![Figure 7. Data flow through the database. Solid arrows are relationships in the schema; dashed arrows are planned.](../docs/design/diagrams/database-data-flow.png)
+
+Figure 7 shows how data will move through the tables. Ingestion registers each file in `audio_files` and its labels in `annotations`. Training reads `annotations` filtered by class and split, and uses each file's path to find the audio. When the detector hears a call, it adds a new annotation. The call's timestamp is the file's `recorded_at` plus the annotation's start time, and its hydrophone is the file's `audio_sources` row, which gives Objective 1.5 the timestamp and hydrophone ID it needs. All three diagrams are written in Mermaid, with their editable sources in `docs/design/diagrams/`, and the full design is in [docs/design/database-design.md](../docs/design/database-design.md).
+
+#### Key Decisions
+
+Several decisions shaped the database, and in each case we considered an alternative. We keep the audio as files and store only their paths, instead of storing the audio inside the database, because recordings are large and the detector's code already reads audio from files. We use Postgres instead of a single-file database such as SQLite, because the schema relies on enumerated types, `CHECK` rules and JSONB, and several programs will write to it at once; running it in Docker gives every teammate the same setup. We keep species and noise in one table instead of two, so that adding a class is adding a row. We store detector results in the same `annotations` table as human labels, because they have the same shape, which lets a reviewed detection be reused as a label. We put location values in their own `localizations` table instead of in `annotations.metadata`, because most annotations never get a location, and typed columns are easier to query and check than JSON. We store each clip's split on the annotation, instead of choosing it each time training runs, so that test clips are never used for training by accident. Finally, we enforce the rules for valid rows in the database instead of only in Python, because every program that writes to it is covered at once.
+
+#### Running It
+
+From the root of the repository, `docker compose -f docker_compose.yaml up -d` starts the database, and `docker exec -it whale_db psql -U dev_user -d whale_acoustics -c "SELECT common_name FROM species_classes;"` lists the five seeded classes. The `-f` flag is needed because Docker does not find a file named `docker_compose.yaml` on its own. Because the scripts in `db/init/` only run on an empty volume, `docker compose -f docker_compose.yaml down -v` deletes the data so the database can be created again from scratch.
+
+#### Known Limits
+
+The largest open problem is that the schema describes a recording station, not an array. An audio file has one source and one channel count, but the locator needs recordings from several hydrophones heard at the same moment, and nothing yet groups those recordings or keeps their clocks aligned. This is the same open problem noted in the detector-to-locator handoff above, and it has to be settled before `localizations` can be written. Other limits are smaller. Nothing in `annotations` says whether a row is a human label or a detector result. Schema changes only reach a new database, so adding `localizations` to an existing one will need its volume deleted or a migration step. The setup also disagrees with itself in two places: the compose file's default password differs from the one in `prototype/.env.example`, and that example file sits in `prototype/` while the compose file reads `.env` from the repository root. Finally, nothing has been loaded yet, so the database holds only the five seeded classes.
+
+#### Development History
+
+I designed the database schema using the free version of Claude during sprint 2. To my knowledge, not much has changed about the schema except that it will need to be adapted to handle multiple recordings from multiple hydrophones. A potential fix would be to find a way to condense the multiple recordings to a single audio file, but I am uncertain if that would be a sufficient solution. The most recent design and spec documents I have generated with the paid version of Claude. Using both the free and paid versions on this project has definitely taught me a great deal about the efficacy and usefulness of these tools, and I am quite impressed with what they are capable of. I have built several databases between personal projects, work related projects, and school projects, so to be able to offload that task to a tool and get usable output was quite impressive.
+
+#### CPSC 491 Plan for the Database
+
+| Work item | Why | How it will be tested |
+|---|---|---|
+| Database setup on every machine | Every teammate needs the same database (Objective 3.2) | Fresh clone on two team members' machines creates it with one command |
+| Finish the schema design | Decide how a hydrophone array is stored (Objective 3.1) | ER diagram matches `schema.sql` table for table |
+| Ingestion script | Load recordings repeatably (Objective 3.3) | One file and its label load in; re-running adds no duplicate |
+| Load the dataset | The detector needs at least 200 clips per class (Objectives 1.1, 3.3) | Count of labeled clips per class |
+| Training-data access and splits | The detector reads clips by class and split (Objective 3.4) | 80–85% train; no file in two splits |
+| Save detected and located calls | Store the system's results (Objective 3.5) | A saved row has its required fields filled |
+| Database tests in CI | Keep the rules checked as the schema changes (Objective 3.5) | Invalid rows are rejected in tests that CI runs against Postgres |
+
+Setting up the database and settling the schema come first, because the ingestion script, the training split and the saved results all depend on tables that will not change under them. The hours and owners for each item are in Section 6.
+
 ### Planned activities — the work items
 
 The goals and objectives live in §2 as epics and user stories. **This section
@@ -557,6 +638,8 @@ the system actually get built next semester?"〉
 > the prototype code.
 
 **Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
+
+**Max Kwatcher (Goal 3 database)** I used Claude from Sprint 2 through Sprint 4 as well. 
 
 ## 8. References
 
