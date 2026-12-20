@@ -207,7 +207,7 @@ The detector has three functional requirements, with each having a story alongsi
 
 #### Requirements Traceability
 
-Below is a table with the seven functional requirements associated with the detectors. It shows where each requirement was tied to its story, and what test is ran in order to verify that it. Continuous integration runs each test on every pull request, ensuring that any code changes don't worsen the model into underperforming.
+Below is a table with the seven functional requirements associated with the detector. It shows where each requirement was tied to its story, and what test is run in order to verify it. Continuous integration runs each test on every pull request, ensuring that any code changes don't worsen the model into underperforming.
 
 | Req. | Requirement (short) | Story | Test | Results |
 |---|---|---|---|---|
@@ -222,6 +222,8 @@ Below is a table with the seven functional requirements associated with the dete
 | NFR-2 | FR-6 holds true when mixed with boat noises | Objective 1.4 | `test_detection_boat_noise.py` | Pass |
 | NFR-3 | Simulations use untrained audio | Objectives 1.2, 1.3, 1.4 | N/A | N/A |
 | NFR-4 | Every FR tested in CI each PR | all | `.github/workflows/ci.yml` | N/A |
+
+In the Results column, "HB" stands for humpback, and a result such as 100/100 is the number of test windows detected out of the number tested. "1/3" for NFR-1 means that one of the three planned species detectors has been trained so far. "N/A" means the requirement has no result yet: FR-3 and FR-7 need at least two trained models before species identification can be measured, FR-2 has no test written, and NFR-3 and NFR-4 are checked by how the tests and the CI workflow are set up rather than by a measured score. The Testing and Results section below explains how each test works and what its result does and does not show.
 
 #### Design
 
@@ -282,13 +284,59 @@ The probability isn't a decision however, as there could be outliers we need to 
 
 **One For All Model.** We originally considered creating a singular model that was trained for many whale species. We had decided to go against this as this would lead to the model being more sensitive to noises, and returning positive for noises outside of whale calls. Using multiple models instead also allows for them to individually run faster, as they can split the work looking over their training data to see if they are listening to a whale. 
 
+Other approaches that were not evaluated. The following approaches were not tried in this project. They are listed because they are common alternatives, and so the reader can see why the chosen design was kept.
+
+| Approach | Why it Was Not Used |
+|---|---|
+| Fixed rules, such as measuring the energy in a frequency band | Simple and fast, but a boat's rumble and a call share frequencies, so rules tuned for one fail easily when the noise changes |
+| A pretrained general-purpose sound model | Such models are usually trained on sounds recorded in air, so whale calls and underwater noise are unlike their training data. They would need to be fine-tuned on our recordings anyway |
+| Log-mel spectrograms without the background adaptation step | Steady boat hum would stay bright in every window. The adaptation step makes steady sounds fade while changing sounds stand out |
+
 #### Implementation
 
-The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. NumPy was used for a variety of functions, such as creating a buffer window for evaluating the model, testing for silence and scaling the window, subtracting the training mean and dividing it by training standard deviation to see if the audio is in scope, and averages a few probabilities so that one noisy event won't trigger an alert to detect a noise. Librosa was used match the the device's sample rate to the one used for the model when training, and turning the window into a spectogram to supress steady background noise, like a boat. Soundfile was used to help read from the hydrophone, and deliver the recorded audio. Finally, Torch was used to score the likelihood (from 0 to 1) that the current window holds a whale call.
+The detector was written in Python with the help of NumPy, Librosa, Soundfile, and Torch. NumPy was used for a variety of functions, such as creating a buffer window for evaluating the model, testing for silence and scaling the window, subtracting the training mean and dividing it by the training standard deviation to see if the audio is in scope, and averaging a few probabilities so that one noisy event won't trigger an alert. NumPy also mixes whale calls into boat noise at a chosen loudness while the training data is built, and computes the scores used to evaluate the model. Librosa was used to match the sample rate of the audio to the one used for the model when training, and to turn the window into a spectrogram that suppresses steady background noise, like a boat. Soundfile reads and writes the audio files: it plays prerecorded audio through the detector in place of a hydrophone, and it writes out the recorded clips. Reading from a real hydrophone, planned for CPSC 491, will need a separate audio-capture library for the hardware. Finally, Torch defines and trains the neural network, scores the likelihood (from 0 to 1) that the current window holds a whale call, and saves and loads the model files.
 
 #### Testing and Results
 
+Each functional requirement has one automated test. A test builds the situation it is checking: a whale call mixed into noise at a chosen loudness, in the same way the training data was built. It then passes that audio through the same scoring code the detector uses, and counts how often the answer is right. This design means the tests check the detector as it will actually run, including the audio preparation, rather than only the neural network by itself.
+
+| Test | Requirement | What One Trial Is | Passes When |
+|---|---|---|---|
+| test_detection_quiet_water.py	| FR-1, FR-5 | A call of the model's species mixed into quiet-water noise, at a random loudness from 0 to 15 dB above the noise. 100 trials per model | At least 80% of calls score at or above the model's threshold |
+| test_detection_boat_noise.py | FR-4, FR-6, NFR-2 | The same call mixed into boat noise instead, at the same loudness range. 100 trials per model | At least 85% of calls score at or above the model's threshold |
+| test_species_identification.py | FR-3, FR-7, NFR-1 | A call shown to every available model, at 5 to 15 dB above quiet-water noise. 50 calls per species	The correct species is named for at least 75% of all calls |
+
+The detection tests run separately for each species, so one species can fail while the others pass. Both detection tests count a trial as a success when the probability reaches the model's own saved threshold, which checks the model exactly as it will be used. It also means a model with a very low threshold would pass easily, which is another reason a false alarm test is needed. The species identification test needs at least two models, because with one model there is nothing to tell apart. A call that no model accepts counts as a wrong answer.
+
+The tests look for each model at prototype/ai-detector/models/model_<species>.pt, using the same names as the rest of the prototype. If a model file is missing, the tests for that species are skipped and not failed. Test audio is created from fixed random seeds, so the same model always gets the same result, and it is generated separately from the training audio (NFR-3). The 80%, 85% and 75% limits, the number of trials and the loudness ranges are constants at the top of each test file, so they can be changed in one place.
+
+##### Running the tests
+
+From the repository root, python -m pytest prototype/tests -v -rs runs all three tests and shows the reason for every skipped test. They can also be run without pytest by using python -m unittest discover -s prototype/tests -v. In continuous integration the tests only verify a model when its file is available to the workflow, because a missing model file means the test is skipped. A workflow that reports every test as skipped has not checked anything, so the workflow should provide the model files, or train them first, for the result to mean something.
+
+##### What the tests do not check yet
+
+- Test audio is simulated. By default both the calls and the noise are generated by the synthetic audio script. The test windows are new samples, and the seeds are different from those used for training, but they come from the same generator as any synthetic training data, so they are not fully independent of it. Real recordings are cleaner to analyze and harder for a model, so a high score on simulated audio shows the pipeline works, not that real whales will be found. The tests can be pointed at real recordings that were never used for training, by setting the folders for calls, boat noise and quiet water.
+- False alarms are not measured. All three tests ask whether a call is found. None asks whether a window with no call is wrongly flagged, so a detector that flagged everything would pass the two detection tests. A false alarm test is the most important test still to be added.
+- The tests score single windows. Real use is a long recording, where smoothing decides how many events one call produces. The tests do not yet check that one call gives one event.
+- Faint calls are not separated. The tests pool every loudness from 0 to 15 dB into one rate, so they do not show at which loudness detection begins to fail.
+- Sample size. With 100 trials a rate near a limit can move by a few points depending on the seed.
+
 #### Audio Detection Results
+
+The table shows the results measured so far. Each result is the number of test windows detected out of the number tested, and "Not run" means the test has not been run for that species yet.
+
+| Test | Required	| Humpback | Blue	| Right |
+|---|---|---|---|---|
+| Quiet water detection (FR-5) | At least 80%	| 100/100 (100%), pass | Not run, model not yet trained |	Not run, model not yet trained |
+| Boat noise detection (FR-6) |	At least 85% | 100/100 (100%), pass	| Not run, model not yet trained | Not run, model not yet trained |
+| Species identification (FR-7) |	At least 75% | Not run, needs at least two models |	Not run |	Not run |
+
+The humpback detector found every one of the 100 test calls in both conditions, which meets the 80% and 85% targets with a wide margin. This result shows that the full chain works: audio is converted, the model scores it, the score is compared with the saved threshold, and the test counts the answer. It also shows that the humpback model can tell a simulated humpback call from simulated quiet water and simulated boat noise at loudness from 0 to 15 dB. The result has limits, which the previous section explains. The audio is simulated, simulated calls are cleaner than real ones, and a perfect score is more likely to mean that the simulated task is easy than that the model is flawless. It should not be taken as a prediction of the accuracy on a real hydrophone.
+
+The species identification result cannot be measured until a second model has been trained, because the test needs at least two models to compare. The blue whale and right whale models are the next to be trained. Until then NFR-1, which asks for a different detector for each species, stands at one of three.
+
+To update this section when new results are available, run the tests and copy the counts shown in each test's output. A failing test prints the exact count, the loudness range, the threshold and the kind of audio used, so a number can be traced back to how it was produced. Once real recordings are available, the same tests can be repeated on them and reported in a second table next to this one, which would show the difference between simulated and real performance directly.
 
 #### Development History
 
