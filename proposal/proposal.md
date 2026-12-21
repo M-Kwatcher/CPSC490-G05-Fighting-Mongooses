@@ -626,6 +626,8 @@ Setting up the database and settling the schema come first, because the ingestio
 | [task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101) | task | Write the Goal 3 specification | Goal 3 | Max | Sprint 4 |
 | [task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102) | task | Database design doc | Goal 3 | Max | Sprint 4 |
 | [task:#104](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/104) | task | Section 4 introduction | — | Max | Sprint 4 |
+| [task:#107](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/107) | task | Add more to Section 4 Goal 1 of proposal | Goal 1 | Matt | — |
+| [task:#109](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/109) | task | Address instructor feedback on the proposal for the Final | — | — | Sprint 4 |
 | [task:#57](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/57) | task | Create diagrams of the project | — | — | — |
 | [task:#61](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/61) | task | Remerge main into develop | — | — | — |
 | [task:#68](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/68) | task | §3: Design and diagrams | — | — | — |
@@ -644,8 +646,6 @@ Setting up the database and settling the schema come first, because the ingestio
 | [task:#89](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/89) | task | Write the Goal 2 locator section of proposal §4 | Goal 2 | Aylani | Sprint 4 |
 | [task:#91](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/91) | task | Write proposal §5 Project Outcomes and §7 AI Usage | — | Isabel | Sprint 4 |
 | [task:#92](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/92) | task | Write proposal §3 Proposed Approaches | — | Max | Sprint 4 |
-| [task:#107](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/107) | task | Add more to Section 4 Goal 1 of proposal | Goal 1 | Matt | — |
-| [task:#109](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/109) | task | Address instructor feedback on the proposal for the Final | — | — | Sprint 4 |
 
 ## 5. Project Outcomes
 When completed, the Whale Identification and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
