@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-from boat_noise_class import (AUDIO_EXTS, load_audio, normalize, pcen_mel,
+from boat_converter import (AUDIO_EXTS, load_audio, normalize, pcen_mel,
                               mix_at_snr, split_sources)
 
 
