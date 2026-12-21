@@ -27,10 +27,8 @@ copy prototype\.env.example prototype\.env   # Mac/Linux: cp; then fill in your 
 
 ```bash
 cd prototype
-python -m locator.demo_delay                        # plots a test sound and a copy 160 samples later
-python login.py                                     # course example: prints a truncated session token
-./ai-detector/pipeline --species                    # trains and evaluates the ai based on provided whale species (humpback, blue, or right are the specific labels)
-python ai-detector/whale_detector detect --model    # has the ai run to detect whales based on the model provided (can use multiple)
+bash ai-detector/pipeline.sh --species humpback --eval   # trains, then evaluates, one species model (humpback, blue, right or all); needs audio in ./data
+python ai-detector/whale_detector.py detect --model models/model_humpback.pt --audio recording.wav   # writes the detected calls to events.csv
 python -m locator.demo_delay      # plots a test sound and a copy 160 samples later
 python -m locator.smoke           # one fake whale through the whole locator, no plots
 python -m locator.scenarios       # 20 direction scenarios (#17): pass/fail for each, then the overall rate
@@ -162,7 +160,7 @@ https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.least_square
 ## AI Detector (#10, #12)
 
 Detects when a whale noise has been heard by training the ai
-to understand the noises whales make, as well as seperating
+to understand the noises whales make, as well as separating
 these noises from other ones that could also be caught in
 the recording, such as from boats or the ambient ocean noises.
 

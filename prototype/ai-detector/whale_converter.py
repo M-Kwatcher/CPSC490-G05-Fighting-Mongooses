@@ -86,7 +86,7 @@ def load_boat_audio(boat_dir, split, win):
         return None
     d = np.load(p)
     if "audio" not in d.files:
-        raise SystemExit(f"{p} has no raw audio; rerun boat_noise_class.py without --no_audio")
+        raise SystemExit(f"{p} has no raw audio; rerun boat_converter.py without --no_audio")
     audio = d["audio"]
     if audio.shape[1] != win:
         raise SystemExit(f"Window mismatch: boat={audio.shape[1]} samples, whale={win}. "

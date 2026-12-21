@@ -4,8 +4,9 @@
 **CPSC 490 Undergraduate Seminar in Computer Science — Proposal for Capstone Project**
 
 **Group 5 — Fighting Mongooses** · Sponsor: independent
-Authors: Kwatcher, Max; Brambila, Matthew; Tran, Aylani; Gargallo, Isabel
-Date: 2026-11-29
+Authors: Kwatcher, Max (M-Kwatcher), Brambila, Matthew (matt-bram), Tran, Aylani (a-t-tran), Gargallo, Isabel (Isabel285)
+Repository: https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses
+Date: 2026-12-20
 
 > **This file is the proposal document, not a README.** Its section numbers,
 > titles, and guidance are copied from the course Word template, so it
@@ -71,17 +72,21 @@ Date: 2026-11-29
 
 ## 0. Abstract
 
+*Author: Max Kwatcher*
+
 Whales are among the most intelligent and ecologically important animals in the ocean, and there is still much to learn about their migration, population size, and behavior. Whale waste fertilizes the phytoplankton that anchor the marine food chain and produce much of the Earth's oxygen, so healthy whale populations support ocean ecosystems as a whole. Studying them is difficult, however, because researchers must avoid disturbing the animals they want to observe. Accurate data on where whales are, and which species and individuals they are, is also needed to protect threatened populations. Despite the 1986 global ban on commercial whaling, the North Atlantic right whale numbers only about 382, and nearly half of its documented deaths since 1970 trace to ship strikes or fishing-gear entanglement. Each avoidable loss matters.
 
 Existing tracking methods fall short. Drones can follow migrating whales, but their engine noise and shadows can disturb the animals, and such disturbance is restricted under the Marine Mammal Protection Act of 1972. Tracking tags give detailed data on individuals, but attaching them is invasive, and tagging every whale in the ocean is impractical. Data collected through disruptive methods may also not reflect natural behavior.
 
-This project presents WILS(Whale Identification/Location System), a passive system that locates and identifies whales from their vocalizations without disturbing them in any way. An array of hydrophones records whale songs and calls. To determine direction, the system uses timing differences between the hydrophones that detected the same call. To estimate range, it leverages additional hydrophones in the array to calculate  the cross correlation and also uses the least squares approach. A trained deep learning model then classifies each call by species and, where the data allows, by individual whale. Because the system only listens, it can monitor continuously over a large area without the cost, risk, or disturbance of drones, tags, or ship-based surveys.
+This project presents WILS (Whale Identification/Location System), a passive system that locates and identifies whales from their vocalizations without disturbing them in any way. An array of hydrophones records whale songs and calls. To determine direction, the system uses timing differences between the hydrophones that detected the same call. To estimate range, it leverages additional hydrophones in the array to calculate the cross correlation and also uses the least squares approach. A trained deep learning model then classifies each call by species and, where the data allows, by individual whale. Because the system only listens, it can monitor continuously over a large area without the cost, risk, or disturbance of drones, tags, or ship-based surveys.
 
-WILS is intended primarily as a research tool, giving scientists a non-invasive way to track and identify whale populations over time and to build long-term datasets on distribution and movement. It also supports conservation: knowing where whales are in near real time could help ships avoid them and reduce the strikes that threaten species like the right whale. The prototype currently has several limitations. Sound propagates much differently in water than it does in air, and currently our prototype assumes that the propagation is more similar to in air than in water, but it does use the average speed of sound in water. We are careful to say "average" with regards to the speed of sound in water because that too is variable depending on factors such as local salinity and the pressence or absence of a thermocline layer.
+WILS is intended primarily as a research tool, giving scientists a non-invasive way to track and identify whale populations over time and to build long-term datasets on distribution and movement. It also supports conservation: knowing where whales are in near real time could help ships avoid them and reduce the strikes that threaten species like the right whale. The prototype currently has several limitations. Sound propagates much differently in water than it does in air, and currently our prototype assumes that the propagation is more similar to in air than in water, but it does use the average speed of sound in water. We are careful to say "average" with regards to the speed of sound in water because that too is variable depending on factors such as local salinity and the presence or absence of a thermocline layer.
 
 ## 1. Introduction
 
-Sound travels at a constant speed, which is useful for triangulation since you can measure the difference between one observation and another to begin calculating the origin's location. This is especially beneficial to our system, as sound travels further in water due to the relative density of water compared against air. Sound travels by vibrating the molecules of the medium in which it travels. This means that for sound in water, it travels further than it would in air because the water molecules are more densely packed allowing the energy to propagate further before dissipating. This enables our system to track one or more whales over a considerable distance which would also reduce the total number of microphones needed over an area in order to track the whales. Identifying the whales poses a unique problem. We are hopeful that a properly trained deep learning model will be able to find patterns that the human mind cannot and therefore be able to differentiate one whale from another.
+*Author: Max Kwatcher*
+
+Sound travels at a mostly constant speed, which is useful for triangulation since you can measure the difference between one observation and another to begin calculating the origin's location. Because the speed of sound is not constant and varies with temperature and pressure, we built a simplified prototype that assumes a constant speed. This is especially beneficial to our system, as sound travels further in water due to the relative density of water compared against air. Sound travels by vibrating the molecules of the medium in which it travels. This means that for sound in water, it travels further than it would in air because the water molecules are more densely packed allowing the energy to propagate further before dissipating. This enables our system to track one or more whales over a considerable distance which would also reduce the total number of microphones needed over an area in order to track the whales. Identifying the whales poses a unique problem. We are hopeful that a properly trained deep learning model will be able to find patterns that the human mind cannot and therefore be able to differentiate one whale from another.
 
 For our project, we seek to create a system that can passively track the location of whales as they transit the oceans of the world and potentially be able to identify specific whales or groups of whales as they are tracked.
 
@@ -89,11 +94,13 @@ Knowing where whales are and which species are present matters for protecting en
 
 ### 1.1 Related Work
 
+*Author: Matthew Brambila*
+
 There is a similar project to ours that was done in 2025 by researchers from Cornell [[1](https://news.cornell.edu/stories/2025/02/new-study-advances-acoustic-monitoring-endangered-whale)]. Their goal was to passively and accurately count the right whale population as they fed in a common feeding ground off of Cape Cod. They specifically were interested in tracking right whales as they are an endangered species of whale. Their goal was to augment existing methods for tracking and tallying the right whale population by using a cheaper method than the traditional options which include an aerial survey. Using a deep learning model, the researchers were able to detect right whale sounds with a precision of 86%. Beyond Cape Cod, the researchers hope that their passive system will allow for an expanded range in which scientists can catalog and monitor right whale activity.
 
-Another project with our common goal is an app similarly titles Whale Locator [[2](https://whalelocator.com/)]. Their goal was to reduce the number of ship strikes against whales by letting you know where they are so you could keep a safe distance away. Not only that, but they also provided you with knowledge of where other boats are in the water by using AIS (Automatic Identification System) vessel tracking. However, their service was reliant on people providing sighting reports of the locations of whales. They did also have camera and hydrophone setups to remotely watch and listen to whales, but these need the whale to be nearby to be seen.
+Another project with our common goal is an app similarly titled Whale Locator [[2](https://whalelocator.com/)]. Their goal was to reduce the number of ship strikes against whales by letting you know where they are so you could keep a safe distance away. Not only that, but they also provided you with knowledge of where other boats are in the water by using AIS (Automatic Identification System) vessel tracking. However, their service was reliant on people providing sighting reports of the locations of whales. They did also have camera and hydrophone setups to remotely watch and listen to whales, but these need the whale to be nearby to be seen.
 
-An additional project seeking to protect whales is WhaleMap [[3](https://whalemap.org/)]. They're pursuing to better communicate whale survey results to inform more effective conservation activities. Like the Cornell project, they had noticed the threat of extinction that are looming over right whales. They also mix the concepts seen in the previous two projects, utilizing both reports obtained from people and acoustics from whales. To search for the acoustics, they use an underwater glider that has an attached system to detect their noises. The issues with this however is that the gliders expensive to implement on a large scale, as well as most data only existing between Cape Cod to the Honguedo Strait.
+An additional project seeking to protect whales is WhaleMap [[3](https://whalemap.org/)]. They seek to better communicate whale survey results to inform more effective conservation activities. Like the Cornell project, they had noticed the threat of extinction that is looming over right whales. They also mix the concepts seen in the previous two projects, utilizing both reports obtained from people and acoustics from whales. To search for the acoustics, they use an underwater glider that has an attached system to detect their noises. The issues with this however is that the gliders are expensive to implement on a large scale, as well as most data only existing between Cape Cod and the Honguedo Strait.
 
 | Project | Pros | Cons | How Ours Differs |
 |---------|------|------|------------------|
@@ -103,11 +110,15 @@ An additional project seeking to protect whales is WhaleMap [[3](https://whalema
 
 ### 1.2 Problem Statements
 
-Tracking whales today relies largely on visual methods such as aerial surveys, which are expensive and only work in daylight and good weather. Getting close to whales is also restricted: the Marine Mammal Protection Act makes it illegal to harass marine mammals, and federal guidelines limit how closely people, vessels, and aircraft, including drones, can approach them [[4](https://www.congress.gov/crs-product/R47892)]. Underwater recordings avoid these limits, but they are hard to use on their own, because listening through hours of audio by hand is slow and a recording alone does not show where a whale is.
+*Authors: Matt and Aylani*
+
+Tracking whales today relies largely on visual methods such as aerial surveys, which are expensive and only work in daylight and good weather. Getting close to whales is also restricted: the Marine Mammal Protection Act [13] makes it illegal to harass marine mammals, and federal guidelines limit how closely people, vessels, and aircraft, including drones, can approach them [[4](https://www.congress.gov/crs-product/R47892)]. Underwater recordings avoid these limits, but they are hard to use on their own, because listening through hours of audio by hand is slow and a recording alone does not show where a whale is.
 
 Solving this is non-trivial. Ocean recordings are full of noise from ships, waves, and other animals, whale calls vary between species and individuals, and estimating a call's location requires precise timing across multiple hydrophones and accounting for how sound travels in water. This project will let us demonstrate skills from across our degree, including machine learning, signal processing, algorithm design, and software engineering, while building a tool that could benefit researchers and conservation efforts.
 
 ## 2. Goals and Objectives
+
+*Author: Max and Isabel*
 
 - **Goal 1: Build an AI capable of recognizing whale calls** ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8))
   - Objective 1.1: Put together a database of different whale calls to be used in training an AI, with at least 200 labeled clips for each of at least three whale species (including humpback) and a noise class that includes boat noise. ([story:#9](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/9))
@@ -129,48 +140,31 @@ Solving this is non-trivial. Ocean recordings are full of noise from ships, wave
 
 ## 3. Proposed Approaches
 
+*Author: Max Kwatcher*
+
 WILS is composed of several interconnected pieces: detection, classification, storage of data, and then locating the origin of the sound. A hydrophone array records the whales, our classifier flags and labels calls, the clip is saved, and the locator estimates distance/direction.
 
 WILS uses a passive hydrophone array which was decided because of our desire to prevent disturbances to whales to the best of our and potential researchers' ability. It is imperative to not only improve upon existing methods for tracking and identifying whales, but to prevent interference with their lives. Additionally, our system will cut down on the need for much more time consuming and expensive approaches such as using volunteers/paid individuals to count whales or requiring a pilot to fly and locate whales as they migrate near a coast. 
 
-Using one or more drones was an appealing choice, but the Marine Mammal Protection Act defines disturbances to whales in a fairly broad sense, so even the shadow cast from a drone or the sound emitted by its rotors could be considered disturbances to their natural lives. Such a drone could also only operate in good weather and could only identify whales traveling near the surface of the ocean. Active sonar is completely out of the question since sound emissions would almost certain count as disturbing the whales, so a passive hydrophone array became the natural choice for our project.
+Using one or more drones was an appealing choice, but the Marine Mammal Protection Act defines disturbances to whales in a fairly broad sense, so even the shadow cast from a drone or the sound emitted by its rotors could be considered disturbances to their natural lives. Such a drone could also only operate in good weather and could only identify whales traveling near the surface of the ocean. Active sonar is completely out of the question since sound emissions would almost certainly count as disturbing the whales, so a passive hydrophone array became the natural choice for our project.
 
-We opted for using a trained deep learning classifier to identify whales given that the ocean can be a noisy place, so a hand crafted set of features with a classic machine learning model would struggle with identifying variations between calls. Additionally, we hope to further refine the deep learning model to be able to identify individual whales, though this is a stretch goal. If our model is uncapable of identifying individual whales, that result will be reported in our repository.
+We opted for using a trained deep learning classifier to identify whales given that the ocean can be a noisy place, so a hand-crafted set of features with a classic machine learning model would struggle with identifying variations between calls. Additionally, we hope to further refine the deep learning model to be able to identify individual whales, though this is a stretch goal. If our model is incapable of identifying individual whales, that result will be reported in our repository.
 
 For storage details, please refer to §4. This section also covers our tools, specs, and design documents.
 
-Calls reach each hydrophone at slightly different times, and those differences allow us to calculate direction and distance. For locating the origin of the sounds emitted by whales, we opted for cross correlation because it holds up better against background noise than other methods like onset detection. We opted for using least squares because it is more tolerant of added noise which closed form equations are not. The choice to arrange the hydrophones in a square with side length of 50m gives additional timing delays to be measured making the calculations more accurate. Additionally, by using a timing based approach it removes the need to measure amplitude differences which would require information specific to each whale species and potentially each whale individually.
+Calls reach each hydrophone at slightly different times, and those differences allow us to calculate direction and distance. For locating the origin of the sounds emitted by whales, we opted for cross correlation because it holds up better against background noise than other methods like onset detection. We opted for using least squares because it is more tolerant of added noise, which closed-form equations are not. The choice to arrange the hydrophones in a square with side length of 50m gives additional timing delays to be measured making the calculations more accurate. Additionally, by using a timing based approach it removes the need to measure amplitude differences which would require information specific to each whale species and potentially each whale individually.
 
 ## 4. Required Environment, Resources, and Planned Activities
 
-> Review the required and available resources and environment to complete
-> your project. For example, server, platform, software tools, operating
-> systems, DBMS, or any required skills.
->
-> Describe the expected activities to achieve the stated goals, e.g.,
-> software development process.
+*Section 4 intro author: Max Kwatcher*
 
-**Environment.** WILS is developed on the team members' own computers, since no special hardware is needed this semester. All code is written in Python, with its dependencies pinned in `prototype/requirements.txt`. NumPy and SciPy for the signal processing and the locator's least squares search, librosa and soundfile for reading audio and building spectrograms, PyTorch for the detector's neural network, and matplotlib for the demonstrations. Tests are written with pytest. The detector is also trained on these laptops, using only the CPU. This works because each species has its own model, but it limits how large the model can grow and how many training runs we can try. The database runs as a Postgres 16 server in a Docker container, defined in `docker_compose.yaml` and set up by the scripts in `db/init/`, so every teammate gets the same database with one command. Settings such as the database credentials and the folder for saved calls come from a `.env` file, so no secrets are committed.
+**Environment.** WILS is developed on the team members' own computers, since no special hardware is needed this semester. All code is written in Python, with its dependencies pinned in `prototype/requirements.txt`: NumPy and SciPy for the signal processing and the locator's least squares search, librosa and soundfile for reading audio and building spectrograms, PyTorch for the detector's neural network, and matplotlib for the demonstrations. Tests are written with pytest. The detector is also trained on these laptops, using only the CPU. This works because each species has its own model, but it limits how large the model can grow and how many training runs we can try. The database runs as a Postgres 16 server in a Docker container, defined in `docker_compose.yaml` and set up by the scripts in `db/init/`, so every teammate gets the same database with one command. Settings such as the database credentials and the folder for saved calls come from a `.env` file, so no secrets are committed.
 
-**Resources.** The code, documents and project board live in one GitHub repository. GitHub Actions runs two jobs on every pull request, both using Python 3.12 on Ubuntu. A set of repository checks, which confirm that every document names its issues, every link resolves, and no credentials are committed, and the full prototype test suite. The most important outside resource is recorded whale audio. To train the detector, we need at least 200 labeled clips for each of at least three whale species (humpback, blue and North Atlantic right whale) and for boat noise and ambient ocean noise. We have not yet chosen which public datasets will supply them; that choice, along with checking that their licenses allow our use, is an open question in the Goal 3 specification. Until then, the detector's pipeline can generate synthetic stand in audio to test itself, and the locator works on simulated recordings where the whale's true position is known. Whether we use real hydrophone hardware in CPSC 491 or stay with existing multi-hydrophone recordings is also undecided, and depends on budget and on finding a suitable dataset. The skills this project needs are digital signal processing (cross-correlation, time difference of arrival, spectrograms), deep learning for audio classification, relational database design, and software engineering practices such as testing and code review. Several of these are new to the team, and we are learning them as we build.
+**Resources.** The code, documents and project board live in one GitHub repository. GitHub Actions runs two jobs on every pull request, both using Python 3.12 on Ubuntu: a set of repository checks, which confirm that every document names its issues, every link resolves, and no credentials are committed, and the full prototype test suite. The most important outside resource is recorded whale audio. To train the detector, we need at least 200 labeled clips for each of at least three whale species (humpback, blue and North Atlantic right whale) and for boat noise and ambient ocean noise. We have not yet chosen which public datasets will supply them; that choice, along with checking that their licenses allow our use, is an open question in the Goal 3 specification. Until then, the detector's pipeline can generate synthetic stand-in audio to test itself, and the locator works on simulated recordings where the whale's true position is known. Whether we use real hydrophone hardware in CPSC 491 or stay with existing multi-hydrophone recordings is also undecided, and depends on budget and on finding a suitable dataset. The skills this project needs are digital signal processing (cross-correlation, time difference of arrival, spectrograms), deep learning for audio classification, relational database design, and software engineering practices such as testing and code review. Several of these are new to the team, and we are learning them as we build.
 
-**Planned activities.** We follow an agile process in four two week sprints, tracking work as GitHub issues. Each goal in Section 2 is an epic, and each objective is a user story with acceptance criteria, an owner, a priority and story points. Smaller pieces of work are tasks, listed in the table at the end of this section. Code and documents move through a Gitflow branching model. Each issue gets its own branch, and every change reaches `develop` through a pull request that links its issue, discloses any AI use, passes CI, and is approved by a teammate who did not write it. The team meets weekly on discord, in addition to the class sprint meetings, and closes each sprint with a written review in `docs/sprint-reviews/`. This semester covers the proposal and prototype v0. Full implementation follows in CPSC 491 on the timeline in Section 6.
-
-**Diagrams belong in this section.** Include at minimum a high-level
-architecture diagram and a system (context) diagram; add the ER/EER model and
-a data-flow diagram where they help the reader understand what you are
-building and what it depends on. Draw them with any graphical tool
-(Lucidchart, draw.io, Miro, Mermaid, ERDPlus, Figma), keep the authoritative
-copies in `docs/design/` with both editable source and exported image, and
-reference them here.
+**Planned activities.** We follow an agile process in four two-week sprints, tracking work as GitHub issues. Each goal in Section 2 is an epic, and each objective is a user story with acceptance criteria, an owner, a priority and story points. Smaller pieces of work are tasks, listed in the table at the end of this section. Code and documents move through a Gitflow branching model. Each issue gets its own branch, and every change reaches `develop` through a pull request that links its issue, discloses any AI use, passes CI, and is approved by a teammate who did not write it. The team meets weekly on Discord, in addition to the class sprint meetings, and closes each sprint with a written review in `docs/sprint-reviews/`. This semester covers the proposal and prototype v0. Full implementation follows in CPSC 491 on the timeline in Section 6.
 
 ### Specification and design documents
-
-**Every specification and design document the team writes is listed here**
-with the objective it serves. This section is the index of the project's
-technical detail: §3 holds the argument, §4 holds the documents that make it
-buildable. CI gate G9 fails if a document exists in `docs/specs/` or
-`docs/design/` that this section does not link.
 
 | Document | Kind | Covers | Issues |
 |---|---|---|---|
@@ -189,9 +183,9 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 
 **Goal 3 database design.** [database-design.md](../docs/design/database-design.md) explains how the database is built. It places the Postgres container between the data, the detector and the locator, describes the setup scripts and the planned ingestion and data-access code, and gives the ER diagram with a table-by-table rationale for `species_classes`, `audio_sources`, `audio_files`, `annotations` and the planned `localizations` table. It records the key decisions with the alternatives rejected: audio kept as files rather than inside the database, one table for species and noise, and location values in their own typed table. It ends with known limits and open work, including how a hydrophone array is stored ([task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102)).
 
-**Goal 1 AI Detector Specs.** [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md) defines what the AI must do, which is listen for a whale call from a hydrophone, label what kind of whale made the call, and save the recording, timestamp, and hydrophone ID. It is trained using three different audio classes, the recorded audio of some whale species (all audio must be of the same species), the ambient noise of water with nothing disturbing it, and audio of what ships sound like from underwater. The ambient and boat audio is provide a baseline for what it can hear, so that it can ignore it whenever it is heard. The model is trained to recognize a single whale, as whale calls vary in individual noise length and frequency, so keeping the audio it looks for specific allows the AI to be more certain of hearing what we're looking for. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [story:#10](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/10), [story:#11](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/11), [story:#12](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/12), [story:#13](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/), [task:#63](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/63))
+**Goal 1 AI Detector Specs.** [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md) defines what the AI must do, which is listen for a whale call from a hydrophone, label what kind of whale made the call, and save the recording, timestamp, and hydrophone ID. It is trained using three different audio classes, the recorded audio of some whale species (all audio must be of the same species), the ambient noise of water with nothing disturbing it, and audio of what ships sound like from underwater. The ambient and boat audio provides a baseline for what it can hear, so that it can ignore it whenever it is heard. The model is trained to recognize a single whale, as whale calls vary in individual noise length and frequency, so keeping the audio it looks for specific allows the AI to be more certain of hearing what we're looking for. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [story:#10](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/10), [story:#11](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/11), [story:#12](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/12), [story:#13](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/13), [task:#63](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/63))
 
-**Goal 1 AI Detector Design.** [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) explains how the prototype fits into the specifications. It takes in data from the database, whale calls, ambient audio, and boat noise audio, and uses it to train the AI to detect whale calls while teaching it to ignore the other noise classes. Once it hears a whale, it records the audio of the whale, while also saving the required information, before sending it off to the locator so that it can do its calculations. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [task:#58](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/58), [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70))
+**Goal 1 AI Detector Design.** [docs/design/ai-detector-design.md](../docs/design/ai-detector-design.md) explains how the prototype fits into the specifications. It takes in data from the database, whale calls, ambient audio, and boat noise audio, and uses it to train the AI to detect whale calls while teaching it to ignore the other noise classes. Once it hears a whale, it records the audio of the whale, while also saving the required information, before sending it off to the locator so that it can do its calculations. ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8), [task:#58](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/58), [task:#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70))
 
 ### Goal 1: AI Detector
 
@@ -199,7 +193,7 @@ buildable. CI gate G9 fails if a document exists in `docs/specs/` or
 
 #### Requirements
 
-The detector is responsible for answering whether a given noise is belongs to a specific whale. It is Goal 1 of the project, and it uses machine learning in order to make a guess on if it is hearing the whale it is trained for. The reason it can only be trained for one whale for each model is because whales have various differences between their calls, such as the length of each noise and the frequency at which they are made. Trying to train multiple models with this inn mind can cause the model to be too sensitive, as it doesn't fully understand what it is that it should be looking for. By running multiple models at once, it can allow them to be more certain that it is hearing what it is trained for. The work is split into five user stories, one for each objective in Section 2: a database with training data (Objective 1.1), general noise recognition (Objective 1.2), differentiation between whale species (Objective 1.3), distinction between whale calls and other noises that could be heard in the sea (Objective 1.4), and audio and information saving (Objective 1.5). The full specification is in [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md), and each story links to its issue on GitHub.
+The detector is responsible for answering whether a given noise belongs to a specific whale. It is Goal 1 of the project, and it uses machine learning in order to make a guess on if it is hearing the whale it is trained for. The reason it can only be trained for one whale for each model is because whales have various differences between their calls, such as the length of each noise and the frequency at which they are made. Trying to train multiple models with this in mind can cause the model to be too sensitive, as it doesn't fully understand what it is that it should be looking for. By running multiple models at once, it can allow them to be more certain that it is hearing what it is trained for. The work is split into five user stories, one for each objective in Section 2: a database with training data (Objective 1.1), general noise recognition (Objective 1.2), differentiation between whale species (Objective 1.3), distinction between whale calls and other noises that could be heard in the sea (Objective 1.4), and audio and information saving (Objective 1.5). The full specification is in [docs/specs/goal-1-detector.md](../docs/specs/goal-1-detector.md), and each story links to its issue on GitHub.
 
 For this semester, the detector works on prerecorded audio, where the audio classification is already known. It listens for a whale of its given species to make a call, while ignoring other noises that are likely to be picked up. There are a few issues that we had to leave out for now: real hydrophone hardware, real-time streaming, and multiple whales calling at once. We left these out as our team does not have access to any hydrophones, as one semester is not enough time to fully implement our project. These are planned for CPSC 491, when the detector will be connected to a real hydrophone.
 
@@ -229,50 +223,17 @@ In the Results column, "HB" stands for humpback, and a result such as 100/100 is
 
 In order to be implemented, the detector has to work on the idea that the various noises made in the ocean are unique enough that you can tell the difference between them with enough training. This is why we must train various models to both search for a specific noise while also ignoring others. This keeps the model focused on its singular job, rather than overwhelming it with many jobs and confusing what it must search for.
 
-```mermaid
-flowchart LR
- subgraph system["AI Detector (prototype/ai-detector/)"]
-        audioConverter["audioConverter"]
-        aiDetector["aiTrainer / aiDetector"]
-  end
-    audioConverter --> aiDetector
-    database[("Database")] -- Audio recordings --> audioConverter
-    aiDetector -. CPSC491: Distance Estimation from detected audio .-> locator["Goal 2: Locator"]
-    liveDetector["Live hydrophone"] -. CPSC491: Audio clip .-> aiDetector
+![Figure 1. AI detector system context. Solid lines exist in the prototype; dashed lines are planned for CPSC 491.](../docs/design/diagrams/detector-context.png)
 
-    audioConverter@{ shape: doc}
-    aiDetector@{ shape: doc}
-```
+Figure 1 shows the context of where the detector exists in the project. It must first take in audio from the database to build/train the model with. Each data entry has a label associated with it to clarify if it is an empty noise, a boat noise, or a whale call from which species. After it receives the current entry, it enters the current context and is given to the audioConverter. The converter turns the format of the given audio file (.mp3, .wav, .ogg, or .flac) into an NPZ file. This allows for the detector to visualize the audio, and better interpret what it should be searching for. Each audio is passed through its own converter file dependent on the entry's classification, either `boat_converter.py`, `ambient_converter.py`, or `whale_converter.py` for its respective classification. Once a sufficient number of entries have been converted into an NPZ file, the detector can then start to be trained with them.
 
-Figure 1 shows the context of where the detector exists in the project. It must first take in audio from the database to build/train the model with. Each data entry has a label associated it with it to clarify if it is an empty noise, a boat noise, or a whale call from which species. After it receives the current entry, it enters the current context and is given to the audioConverter. The converter turns the format of the given audio file (.mp3, .wav, .ogg, or .flac) into an NPZ file. This allows for the detector to visualize the audio, and better interpret what it should be searching for. Each audio is passed through its own converter file dependent on the entry's classification, either `boat_converter.py`, `ambient_converter.py`, or `whale_converter.py` for its respective classification. Once a sufficient number of entries have been converted into an NPZ file, the detector can then start to be trained with them.
+The aiTrainer located in `whale_detector.py` reads the NPZ files from the given classifications in order to teach the detector what it should look out for, as well as what it should disregard. While training, the trainer will mix in some synthetic boat audio over the whale "audio" in order to teach itself how to hear a whale over a boat. Once a model has been trained and tested, we can use it to detect whale calls using aiDetector, also located in `whale_detector.py`. After hearing a noise, it sends the necessary data for the locator to determine its distance, which is better defined in Goal 2.
 
-The aiTrainer located in `whale_detector.py` reads the NPZ files from the given classifications in order to teach the detector what it should look out for, as well as what it should disregard. While training, the trainer will mix in some synthetic boat audio over the whale "audio" in order to teach itself how hear a whale over a boat. Once a model has been trained and tested, we can use it to detect whale calls using aiDetector, also located in `whale_detector.py`. After hearing a noise, it sends the necessary data for the locator to determine its distance, which is better defined in Goal 2.
+![Figure 2. Data flow through the AI detector.](../docs/design/diagrams/detector-data-flow.png)
 
-```mermaid
----
-config:
-  theme: default
----
-flowchart LR
-    hydrophone["Listening Hydrophone"] -- Audio --> aiDetector["AI Detector"]
-    boatNoises["Boat Noises<br>Ambient Noises<br>Whale Species Noises"] -. Trained With .-> aiDetector
-    aiDetector -- Detected Whale --> saveInfo["saveInfo"]
-    saveInfo -- Go Back to Listening --> aiDetector
-    saveInfo --> recordedAudio["Recorded Audio"] & hydrophoneID["Hydrophone ID"] & timestamp["Timestamp"] & species["Species"]
-    aiDetector -- Heard Boat/Ambience --> aiDetector
+Figure 2 shows us how the data moves after it has been trained. The detector listens for live audio continuously. If it hears any ambient or boat noises, it simply ignores it and goes back to listening for a whale call. Upon hearing a whale call it uses saveInfo in order to save the information for the locator. This includes the recorded audio, the time it was recorded, the ID of the hydrophone it's located at, and what species model picked it up. Afterwards, it goes back to listening for more whale calls. However, we are not able to listen for whales live at this point in time, so the audio used is all prerecorded and separated from the training audio. Both diagrams were created for [task:#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70).
 
-     hydrophone
-     aiDetector
-     boatNoises
-     recordedAudio
-     hydrophoneID
-     timestamp
-     species
-```
-
-Figure 2 shows us how the data moves after it has been trained. The detector listens for live audio continuously. If it hears any ambient or boat noises, it simply ignores it and goes back to listening for a whale call. Upon hearing a whale call it uses saveInfo in order to save the information for the locator. This includes the recorded audio, the time it was recorded, the ID of the hydrophone it's located at, and what species model picked it up. Afterwards, it goes back to listening for more whale calls. However, we are not able to listen for whales live at this point in time, so the audio used is all prerecorded and separated from the training audio. Both diagrams were created for [task#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70).
-
-Hydrophones record audio by turning water pressure into electrical signals which are then measured by an audio interface thousands of times a second. Each measurement is a number, and a recording is a long list of these numbers. Each model has their sample rate already determined from the frequency their calls exist at. They also have a window for how long they look at the noise, also specific to each whale and dependent on the length of each individual noise in a call. For this example, I'll be using humpback whales, whose sample rate is eight thousand samples a second, and a window length of four seconds. The detector holds a buffer of the last 4 seconds, and every 2 seconds it takes a copy of the buffer to score.
+Hydrophones record audio by turning water pressure into electrical signals which are then measured by an audio interface thousands of times a second. Each measurement is a number, and a recording is a long list of these numbers. Each model has its sample rate already determined from the frequency their calls exist at. They also have a window for how long they look at the noise, also specific to each whale and dependent on the length of each individual noise in a call. For this example, we use humpback whales, whose sample rate is eight thousand samples a second, and a window length of four seconds. The detector holds a buffer of the last 4 seconds, and every 2 seconds it takes a copy of the buffer to score.
 
 A list of numbers is difficult to read for patterns, so the detector converts each window into a spectrogram, to show the frequencies currently present. It starts by cleaning up the window to match the sample rate it was trained on, removing differences in recording level. The window is sliced into overlapping 250 millisecond frames, 62.5 milliseconds apart, and each frame is broken into 64 frequency bands spaced the way hearing works, from 20 to 3,500 Hz. The result is a grid of 64 bands by 65 time steps with a call appearing as a bright shape, such as a rising sweep. Next we adapt to the steady background level in the bands, so that constant noises (such as a boat's hum) will disappear in the background, while something that changes, like a call, will stand out. Lastly, we standardize the grid so that it is scaled with a mean and spread measured by the training data, so the values are in the range the network expects. 
 
@@ -304,7 +265,7 @@ Each functional requirement has one automated test. A test builds the situation 
 |---|---|---|---|
 | test_detection_quiet_water.py	| FR-1, FR-5 | A call of the model's species mixed into quiet-water noise, at a random loudness from 0 to 15 dB above the noise. 100 trials per model | At least 80% of calls score at or above the model's threshold |
 | test_detection_boat_noise.py | FR-4, FR-6, NFR-2 | The same call mixed into boat noise instead, at the same loudness range. 100 trials per model | At least 85% of calls score at or above the model's threshold |
-| test_species_identification.py | FR-3, FR-7, NFR-1 | A call shown to every available model, at 5 to 15 dB above quiet-water noise. 50 calls per species	The correct species is named for at least 75% of all calls |
+| test_species_identification.py | FR-3, FR-7, NFR-1 | A call shown to every available model, at 5 to 15 dB above quiet-water noise. 50 calls per species | The correct species is named for at least 75% of all calls |
 
 The detection tests run separately for each species, so one species can fail while the others pass. Both detection tests count a trial as a success when the probability reaches the model's own saved threshold, which checks the model exactly as it will be used. It also means a model with a very low threshold would pass easily, which is another reason a false alarm test is needed. The species identification test needs at least two models, because with one model there is nothing to tell apart. A call that no model accepts counts as a wrong answer.
 
@@ -340,7 +301,7 @@ To update this section when new results are available, run the tests and copy th
 
 #### Development History
 
-The first real step in our development getting the objectives to be more clearly defined after receiving some feedback on them ([#7](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/)). What this meant was adding on measurable goals for some of our objectives, and adding a story under Goal 1's epic for each of the five objectives associated with it. Sprint 1 was difficult for us, as we were still finding our footing with how to use GitHub in a new context. All of our proposal work had been accomplished in a Google Doc rather than a repository, unassigned issues being created after the sprint was over, and none of our stories having an owner assigned to them. So we moved the stories for Objectives 1.1 through 1.5 into Sprint 2, assigning owners, a priority, and story points. During Sprint 2, I had completed the wiring for the AI detector. However in my inexperience, I had only used a single branch (`feature/10-noise-detection`) to create all the files. I had first started by creating the conversion files, starting with the boat, and then the whales. I had then created the ai trainer to start getting the model built. After building the model, I created a file to help evaluate how well the ai was working, only to find it running somewhat poorly. The thing help the detector was the ambience converter, as it helped erase the empty noise from being seen as a part of the whale call. The creation of the detector was the first time I had delved into machine learning, so I had to learn how machines best interpret audio data. The only design change came, when it was time to train with multiple whales in mind. Originally, I had planned on using a single model for all three whales, but later realized during testing that this only harms the model from being able to accurately distinguish the data. So I had switched over to the multi-model format to keep its integrity. 
+The first real step in our development was getting the objectives to be more clearly defined after receiving some feedback on them ([#7](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/7)). What this meant was adding on measurable goals for some of our objectives, and adding a story under Goal 1's epic for each of the five objectives associated with it. Sprint 1 was difficult for us, as we were still finding our footing with how to use GitHub in a new context. All of our proposal work had been accomplished in a Google Doc rather than a repository, unassigned issues being created after the sprint was over, and none of our stories having an owner assigned to them. So we moved the stories for Objectives 1.1 through 1.5 into Sprint 2, assigning owners, a priority, and story points. During Sprint 2, I had completed the wiring for the AI detector. However in my inexperience, I had only used a single branch (`feature/10-noise-detection`) to create all the files. I had first started by creating the conversion files, starting with the boat, and then the whales. I had then created the AI trainer to start getting the model built. After building the model, I created a file to help evaluate how well the AI was working, only to find it running somewhat poorly. The thing that helped the detector was the ambience converter, as it helped erase the empty noise from being seen as a part of the whale call. The creation of the detector was the first time I had delved into machine learning, so I had to learn how machines best interpret audio data. The only design change came when it was time to train with multiple whales in mind. Originally, I had planned on using a single model for all three whales, but later realized during testing that this only harms the model from being able to accurately distinguish the data. So I had switched over to the multi-model format to keep its integrity. 
 
 #### CPSC 491 Plan for Detector
 
@@ -385,17 +346,17 @@ The table below shows how each requirement can be traced back to the work that d
 
 #### Design
 
-The locator is based on a simple idea: a hydrophone that is farther from the whale hears the call slightly later than one that is closer. Those small delays, measured in fractions of a millisecond, contain enough information to work out the direction of the call and, with enough hydrophones, its distance. Figure 1 shows how the locator fits into the rest of the system.
+The locator is based on a simple idea: a hydrophone that is farther from the whale hears the call slightly later than one that is closer. Those small delays, measured in fractions of a millisecond, contain enough information to work out the direction of the call and, with enough hydrophones, its distance. Figure 3 shows how the locator fits into the rest of the system.
 
-![Figure 1. Locator system context. Solid lines exist in the prototype; dashed lines are planned for CPSC 491.](../docs/design/diagrams/locator-context.png)
+![Figure 3. Locator system context. Solid lines exist in the prototype; dashed lines are planned for CPSC 491.](../docs/design/diagrams/locator-context.png)
 
-In Figure 1, the input to the locator is a set of recordings, one per hydrophone. For now these recordings are generated by `simulate.py`, which lets us place a whale at a known position and check the answer. The locator outputs a direction when it has two hydrophones and a distance when it has four. Two other parts of the system sit outside the locator: the AI detector from Goal 1, which decides which clips actually contain whale calls, and the Postgres database, which stores the results. Both connections are drawn as dashed lines because they will be built in CPSC 491.
+In Figure 3, the input to the locator is a set of recordings, one per hydrophone. For now these recordings are generated by `simulate.py`, which lets us place a whale at a known position and check the answer. The locator outputs a direction when it has two hydrophones and a distance when it has four. Two other parts of the system sit outside the locator: the AI detector from Goal 1, which decides which clips actually contain whale calls, and the Postgres database, which stores the results. Both connections are drawn as dashed lines because they will be built in CPSC 491.
 
 The locator is split into four modules. `config.py` holds the shared settings, `simulate.py` creates fake recordings with a known answer, `tdoa.py` estimates direction, and `locate.py` estimates distance. We split the code this way so that each part can be tested on its own; for example, the direction code can be checked without running the distance code. Keeping every constant in `config.py` also means that a change, such as a new sample rate, happens in exactly one place.
 
-![Figure 2. Data flow through the locator.](../docs/design/diagrams/locator-data-flow.png)
+![Figure 4. Data flow through the locator.](../docs/design/diagrams/locator-data-flow.png)
 
-Figure 2 shows how data moves through the locator. Every path begins with `findDelay`, which uses cross-correlation to measure the delay between two recordings [6]. With two hydrophones, the delay goes to `delayToAngle`, which converts it into a direction. With four hydrophones, the delays go to `estimatePosition`, which uses least squares to find the whale's position, and the distance is computed from that position. The dotted lines show that `config.py` supplies settings to every step. Both diagrams were made for [task:#65](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/65).
+Figure 4 shows how data moves through the locator. Every path begins with `findDelay`, which uses cross-correlation to measure the delay between two recordings [6]. With two hydrophones, the delay goes to `delayToAngle`, which converts it into a direction. With four hydrophones, the delays go to `estimatePosition`, which uses least squares to find the whale's position, and the distance is computed from that position. The dotted lines show that `config.py` supplies settings to every step. Both diagrams were made for [task:#65](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/65).
 
 To estimate direction, we assume the whale is far enough away that the sound arrives as a flat wave across both hydrophones. The extra distance the sound travels to reach the second hydrophone can be written two ways: as c·Δt, where c is the speed of sound and Δt is the measured delay, and as d·sin θ, where d is the spacing between the hydrophones and θ is the direction. Setting these equal gives θ = arcsin(c·Δt / d), with c = 1,500 m/s [5]. Because noise can push the ratio c·Δt / d slightly above 1 or below −1, which would give an impossible angle, the ratio is clipped to the range [−1, 1] first. For a sense of scale, one sample at 48 kHz corresponds to 3.125 cm of sound travel, which limits how precisely a delay can be measured.
 
@@ -526,7 +487,7 @@ For distance, the locator stayed within 10% of the true distance across the full
 
 #### Distance Sweep
 
-![Figure 3. Distance error in the 288-case sweep.](../docs/design/diagrams/locator-distance-sweep.png)
+![Figure 5. Distance error in the 288-case sweep.](../docs/design/diagrams/locator-distance-sweep.png)
 
 | Noise level | Cases passed |
 |---|---|
@@ -550,7 +511,7 @@ Every failure happened at 500 m, which is the edge of the required range. The er
 
 We first tested the locator with three hydrophones placed 10 m apart. Because the distance estimates were unreliable, we compared that layout against four hydrophones arranged in a 50 m square. Both layouts were run through the same 288-case sweep (8 distances × 12 directions × 3 noise levels) using the same random seeds and the same code, so the only difference between the two runs is the hydrophone layout.
 
-![Figure 4. Hydrophone layout comparison.](../docs/design/diagrams/locator-layout-comparison.png)
+![Figure 6. Hydrophone layout comparison.](../docs/design/diagrams/locator-layout-comparison.png)
 
 | Distance | 3 hydrophones, 10 m apart | 4 hydrophones, 50 m square |
 |---|---|---|
@@ -566,7 +527,7 @@ We first tested the locator with three hydrophones placed 10 m apart. Because th
 
 *Table: same 288-case sweep run on each layout. Cases within 10% of the true distance.*
 
-Figure 4 shows both layouts drawn to scale on the left, and on the right it shows the percentage of the 36 cases at each distance that landed within 10% of the true distance. The three-hydrophone layout did well at 25 m (32/36), but it fell to 16/36 at 50 m and kept getting worse after that. It finished at 93/288 overall, and its worst misses were off by hundreds of percent or more. The 50 m square passed all 36 cases at every distance through 300 m and only dropped at 500 m, where it got 32/36, for 284/288 overall.
+Figure 6 shows both layouts drawn to scale on the left, and on the right it shows the percentage of the 36 cases at each distance that landed within 10% of the true distance. The three-hydrophone layout did well at 25 m (32/36), but it fell to 16/36 at 50 m and kept getting worse after that. It finished at 93/288 overall, and its worst misses were off by hundreds of percent or more. The 50 m square passed all 36 cases at every distance through 300 m and only dropped at 500 m, where it got 32/36, for 284/288 overall.
 
 A wider array works better because the locator gets distance from how curved the sound wave is when it reaches the array. A wider array sees more of that curve. The distance error grows roughly with distance² ÷ array size², so making the array 5× wider makes it about 25× less sensitive to timing error. Having four hydrophones also beats having three. Three hydrophones give two time delays to solve for two unknowns (x and y), which leaves nothing to check the answer against. Four hydrophones give three delays, so there is one extra measurement to check against. We did not save the original three-hydrophone layout, so this comparison uses an L shape at (0, 0), (10, 0), and (0, 10). A triangle layout gave about the same result (82/288).
 
@@ -605,7 +566,7 @@ Sub-sample interpolation comes first, because the real dataset we plan to use is
 
 #### Detector-to-Locator Handoff
 
-The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 491 and appears as the dashed line to the detector in Figure 1.
+The handoff connects the Goal 1 detector to the locator. It is planned for CPSC 491 and appears as the dashed line to the detector in Figure 3.
 
 **What the detector passes in.** `whale_detector.py` writes each detected call as an event with a `start_s`, an `end_s`, and a `peak_prob`. Separately, `save_call.py` saves one WAV file per hydrophone and returns its `timestamp`, `hydrophone_id`, and `filepath`.
 
@@ -637,14 +598,14 @@ The table below ties each requirement to its story and records where it stands t
 
 | Req. | Requirement (short) | Story | Where it stands |
 |-------|-------------|------|-------|
-| FR-1 | Tables for classes, sources, files, annotations, located calls | Objective 3.1 ([#96](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/96)) | Four of five tables exist in `db/init/schema.sql`; `localizations` is designed but not written |
-| FR-2 | One command creates the database from a fresh clone | Objective 3.2 ([#97](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/97)) | `docker_compose.yaml` and `db/init/` exist; not yet verified on two machines |
-| FR-3 | Ingestion registers each file's details and label | Objective 3.3 ([#98](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/98)) | Not started |
+| FR-1 | Tables for classes, sources, files, annotations, located calls | Objective 3.1 ([story:#96](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/96)) | Four of five tables exist in `db/init/schema.sql`; `localizations` is designed but not written |
+| FR-2 | One command creates the database from a fresh clone | Objective 3.2 ([story:#97](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/97)) | `docker_compose.yaml` and `db/init/` exist; not yet verified on two machines |
+| FR-3 | Ingestion registers each file's details and label | Objective 3.3 ([story:#98](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/98)) | Not started |
 | FR-4 | Re-ingesting a file adds no duplicate | Objective 3.3 | `storage_path` is unique in the schema; no ingestion script yet |
 | FR-5 | ≥ 200 labeled clips per class, ≥ 3 species and a noise class | Objective 3.3 | Five classes seeded; no clips loaded |
-| FR-6 | Read clips by class and split | Objective 3.4 ([#99](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/99)) | `split` column exists; no data-access code yet |
+| FR-6 | Read clips by class and split | Objective 3.4 ([story:#99](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/99)) | `split` column exists; no data-access code yet |
 | FR-7 | 80–85% train; no file in two splits | Objective 3.4 | Not started |
-| FR-8 | Save detected calls with timestamp and hydrophone ID | Objective 3.5 ([#100](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/100)) | Fields exist (`recorded_at`, `start_time_seconds`, `source_id`); detector not connected |
+| FR-8 | Save detected calls with timestamp and hydrophone ID | Objective 3.5 ([story:#100](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/100)) | Fields exist (`recorded_at`, `start_time_seconds`, `source_id`); detector not connected |
 | FR-9 | Save located calls in `localizations` | Objective 3.5 | Planned for CPSC 491 |
 | FR-10 | Reject invalid rows | Objective 3.5 | `CHECK`, `UNIQUE` and foreign-key rules in `schema.sql` cover every case except a localization with no detection, which needs the new table; untested |
 | NFR-1 | Credentials from environment variables | Objective 3.2 | Met: `docker_compose.yaml` reads them, with examples in `prototype/.env.example` |
@@ -654,19 +615,19 @@ The table below ties each requirement to its story and records where it stands t
 
 #### Design
 
-The database sits in the middle of the system. Recordings and labels come in from public datasets, the detector reads its training data out and writes detected calls back in, and in CPSC 491 the locator will add the position of each call. Figure 5 shows these connections.
+The database sits in the middle of the system. Recordings and labels come in from public datasets, the detector reads its training data out and writes detected calls back in, and in CPSC 491 the locator will add the position of each call. Figure 7 shows these connections.
 
-![Figure 5. Database system context. The container and schema exist; every connection to them is planned.](../docs/design/diagrams/database-context.png)
+![Figure 7. Database system context. The container and schema exist; every connection to them is planned.](../docs/design/diagrams/database-context.png)
 
-In Figure 5, every arrow is dashed because nothing is connected to the database yet: the detector's converters read audio straight from folders, and the locator works on simulated recordings in memory. The database itself is a Docker container named `whale_db` that keeps its data in a volume, so it survives restarts. When the container starts with an empty volume, Postgres runs the scripts in `db/init/` in alphabetical order: `schema.sql` creates the tables and `seed.sql` adds the five starting classes (humpback, blue and North Atlantic right whales, boat noise, and ambient ocean noise).
+In Figure 7, every arrow is dashed because nothing is connected to the database yet: the detector's converters read audio straight from folders, and the locator works on simulated recordings in memory. The database itself is a Docker container named `whale_db` that keeps its data in a volume, so it survives restarts. When the container starts with an empty volume, Postgres runs the scripts in `db/init/` in alphabetical order: `schema.sql` creates the tables and `seed.sql` adds the five starting classes (humpback, blue and North Atlantic right whales, boat noise, and ambient ocean noise).
 
-![Figure 6. Database ER diagram. Solid relationships exist in `db/init/schema.sql`; the dashed relationship and the `localizations` table are planned for CPSC 491.](../docs/design/diagrams/database-er.png)
+![Figure 8. Database ER diagram. Solid relationships exist in `db/init/schema.sql`; the dashed relationship and the `localizations` table are planned for CPSC 491.](../docs/design/diagrams/database-er.png)
 
-Figure 6 shows the four existing tables and the planned fifth. `species_classes` is the list of labels the detector learns to tell apart. It holds whale species and noise types in one table, separated by a `category` column, because the detector treats boat noise as a class just like a species. `audio_sources` says where a recording was made, and only the station name is required, so a dataset that does not publish its location can still be loaded. `audio_files` is a registry of recordings: it stores each file's path, format, duration, sample rate, channel count and checksum, but not the audio itself. `annotations` holds one labeled stretch of a recording, with its class, start and end time, an optional confidence score, and the `split` the clip belongs to. The planned `localizations` table will hold the direction, position and distance the locator works out, with each row linked back to its detection through `annotation_id`.
+Figure 8 shows the four existing tables and the planned fifth. `species_classes` is the list of labels the detector learns to tell apart. It holds whale species and noise types in one table, separated by a `category` column, because the detector treats boat noise as a class just like a species. `audio_sources` says where a recording was made, and only the station name is required, so a dataset that does not publish its location can still be loaded. `audio_files` is a registry of recordings: it stores each file's path, format, duration, sample rate, channel count and checksum, but not the audio itself. `annotations` holds one labeled stretch of a recording, with its class, start and end time, an optional confidence score, and the `split` the clip belongs to. The planned `localizations` table will hold the direction, position and distance the locator works out, with each row linked back to its detection through `annotation_id`.
 
-![Figure 7. Data flow through the database. Solid arrows are relationships in the schema; dashed arrows are planned.](../docs/design/diagrams/database-data-flow.png)
+![Figure 9. Data flow through the database. Solid arrows are relationships in the schema; dashed arrows are planned.](../docs/design/diagrams/database-data-flow.png)
 
-Figure 7 shows how data will move through the tables. Ingestion registers each file in `audio_files` and its labels in `annotations`. Training reads `annotations` filtered by class and split, and uses each file's path to find the audio. When the detector hears a call, it adds a new annotation. The call's timestamp is the file's `recorded_at` plus the annotation's start time, and its hydrophone is the file's `audio_sources` row, which gives Objective 1.5 the timestamp and hydrophone ID it needs. All three diagrams are written in Mermaid, with their editable sources in `docs/design/diagrams/`, and the full design is in [docs/design/database-design.md](../docs/design/database-design.md).
+Figure 9 shows how data will move through the tables. Ingestion registers each file in `audio_files` and its labels in `annotations`. Training reads `annotations` filtered by class and split, and uses each file's path to find the audio. When the detector hears a call, it adds a new annotation. The call's timestamp is the file's `recorded_at` plus the annotation's start time, and its hydrophone is the file's `audio_sources` row, which gives Objective 1.5 the timestamp and hydrophone ID it needs. All three diagrams are written in Mermaid, with their editable sources in `docs/design/diagrams/`, and the full design is in [docs/design/database-design.md](../docs/design/database-design.md).
 
 #### Key Decisions
 
@@ -699,11 +660,6 @@ I designed the database schema using the free version of Claude during sprint 2.
 Setting up the database and settling the schema come first, because the ingestion script, the training split and the saved results all depend on tables that will not change under them. The hours and owners for each item are in Section 6.
 
 ### Planned activities — the work items
-
-The goals and objectives live in §2 as epics and user stories. **This section
-links every *other* work item: features, enhancements, bugs, tasks, and
-sub-tasks** — the concrete activities that deliver those objectives. CI gate
-G8 fails if such an issue exists that this section does not link.
 
 | Issue | Type | Activity | Parent | Owner | Sprint |
 |---|---|---|---|---|---|
@@ -739,11 +695,24 @@ G8 fails if such an issue exists that this section does not link.
 | [task:#68](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/68) | task | §3: Design and diagrams | — | — | — |
 | [task:#71](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/71) | task | Fill section 4 of the proposal | — | Max | — |
 | [task:#84](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/84) | task | Add the environment and resources for the AI | — | Matt | — |
+| [task:#23](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/23) | task | Update the README.md file | — | Max | Sprint 1 |
+| [task:#47](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/47) | task | Merge develop in to main | — | Max | — |
+| [task:#58](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/58) | task | Create a diagram of the AI | Goal 1 | Matt | Sprint 3 |
+| [task:#63](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/63) | task | Write the specifications file for the AI detector | Goal 1 | Matt | Sprint 3 |
+| [task:#65](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/65) | task | Create diagram for locator | Goal 2 | Aylani | Sprint 3 |
+| [task:#69](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/69) | task | Create design files | — | — | Sprint 3 |
+| [task:#70](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/70) | task | AI Detector Design | Goal 1 | Matt | Sprint 3 |
+| [task:#73](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/73) | task | Fix the Locator Design Doc | Goal 2 | Isabel | Sprint 3 |
+| [task:#81](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/81) | task | Write the proposal's abstract | — | Matt, Max | Sprint 4 |
+| [task:#86](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/86) | task | Update proposal lua script | — | Aylani | Sprint 4 |
+| [task:#89](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/89) | task | Write the Goal 2 locator section of proposal §4 | Goal 2 | Aylani | Sprint 4 |
+| [task:#91](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/91) | task | Write proposal §5 Project Outcomes and §7 AI Usage | — | Isabel | Sprint 4 |
+| [task:#92](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/92) | task | Write proposal §3 Proposed Approaches | — | Max | Sprint 4 |
 
 ## 5. Project Outcomes
-When completed, the Whale Idenfitication and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
+When completed, the Whale Identification and Location System (WILS) will provide researchers and conservation organizations with a tool for detecting whale vocalizations and estimating whale locations using acoustic data. The completed system will include a whale-call detection component, a localization component for estimating whale position, and a database for storing recordings, detection results, and related metadata. Final deliverables will include the source code, database files, project documentation, installation instructions, final reports, and the team GitHub repository containing all project artifacts. 
 
-The repository currently inlcudes prototype v0, which demonstrates the basic end to end workflow of processing whale audio data through the system. The prototype validates the project's core concept by showing that whale recordings can be analyzed automatically and prepared for future localization functionality. Users can run the prototype by cloning the repository, installing the required dependencies, and following the instructions provided in the repository documentation. 
+The repository currently includes prototype v0, which demonstrates the basic end to end workflow of processing whale audio data through the system. The prototype validates the project's core concept by showing that whale recordings can be analyzed automatically and prepared for future localization functionality. Users can run the prototype by cloning the repository, installing the required dependencies, and following the instructions provided in the repository documentation. 
 
 
 **Goal 2: Locator.** When finished, the locator will take a detected whale call recorded on several hydrophones and report the direction and distance it came from, so researchers can track whales over time and ships can be warned away from them. Its deliverables are the locator source code in `prototype/locator/`, its pytest suite, the scripts that run the scenario and sweep tests, the Goal 2 design document and specification, and, by the end of CPSC 491, located calls saved to the Postgres database in a new `localizations` table. Prototype v0 already works on simulated recordings: it estimates direction within 15° in 19 of 20 scenarios and distance within 10% from 25 m to 500 m in 284 of 288 cases, though it is not yet connected to the detector or the database. To run it, open the `prototype/` folder and run `python -m locator.smoke`, which prints one direction and one distance estimate, or `python -m pytest -q tests` to run all 49 tests, while `python -m locator.scenarios` and `python -m locator.sweep` reproduce the results tables in §4.
@@ -752,11 +721,16 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 
 ## 6. Project Timeline
 
-> Identifies tasks (project objectives) to be performed, milestones to be
-> met, and the estimated number of hours for each task.
-
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
+| Commit the missing detector files and tests (Objectives 1.2–1.4) | The three detector tests run from a fresh clone | Matthew Brambila | 4 | Phase 1 (weeks 1–3) |
+| Agree on the clip sample rate with the locator | Integration test: clip rate equals the locator's expected rate, or is converted in one defined place | Matthew Brambila + Aylani Tran | 4 | Phase 1 (weeks 1–3) |
+| Train the blue and right whale models and test species identification (Objective 1.3, #11) | Correct species for at least 75% of held-out clips | Matthew Brambila | 14 | Phases 2–3 (weeks 4–9) |
+| Retest quiet water and boat noise on real recordings (Objectives 1.2 and 1.4, #10, #12) | At least 80% (quiet water) and 85% (boat noise) accuracy on held-out clips | Matthew Brambila | 14 | Phases 2–3 (weeks 4–9) |
+| Run several species models at once | Each model fires on its own species; cross firing and CPU load measured | Matthew Brambila | 10 | Phase 3 (weeks 7–9) |
+| Edge speed and long-run stability | Real-time factor under 1; 24–72 hour soak test completed | Matthew Brambila | 10 | Phase 4 (weeks 10–13) |
+| Fault handling | Recovers from a lost interface, a full disk and a power cycle, and logs the gaps | Matthew Brambila | 8 | Phase 4 (weeks 10–13) |
+| **Total (detector)** | | | **64** | |
 | Sub-sample delay interpolation (#50) | Scenarios and sweep pass at 2 kHz at the same rates as 48 kHz | Aylani Tran | 10 | Phase 1 (weeks 1–3) |
 | Band-limited test call for 2 kHz | Simulated call has no energy above 1 kHz | Aylani Tran | 4 | Phase 1 (weeks 1–3) |
 | Test GCC-PHAT against plain cross-correlation | Scenario 17 rerun with both; pick one | Aylani Tran | 8 | Phase 2 (weeks 4–6) |
@@ -773,6 +747,12 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 | Database tests in CI (Objective 3.5) | Bad rows (end before start, confidence outside 0–1, duplicate path) are rejected, and CI runs the tests against Postgres | Max Kwatcher | 10 | Phases 3–4 (weeks 7–13) |
 | **Total (database)** | | | **70** | |
 
+### Conclusion
+
+*Author: Max Kwatcher*
+
+In conclusion, our project seeks to leverage modern technology to reduce the cost of accurately identifying and tracking whales. Because existing methods require either human labor and/or additional tools or vessels such as high-powered cameras or planes and boats, current counting strategies are costly. Especially since researchers often have limited budgets with which to operate, WILS seeks to close this gap and provide a system that can accurately identify, locate, and track whales for the purposes of research and conservation. By leveraging a deep learning model, we aim to be able to automatically identify whale calls with a high degree of accuracy and then measure their location from the recordings captured by the hydrophones. Our prototype currently passes 19 out of 20 test cases showing that we have a good grasp of the math involved, but this is all based on generated data for the moment. Because we are working with testing data, we still have much work ahead of us in order to bring this project to fruition. However, I feel strongly that our project has a solid foundation and will provide a great deal of value to both researchers and conservationists, so I look forward to finishing what we have started and provide a valuable system to the scientific community. 
+
 ## 7. AI Usage
 
 **Aylani Tran (Goal 2 locator).** I used Claude (Anthropic) from Sprint 2 through Sprint 4. While learning the math behind the locator, I worked the calculations myself, and Claude checked them, then checked my math again. In Sprint 2, Claude wrote the first version of the locator code and its tests, and I read through them to understand how each part worked. From Sprint 3 on, I wrote the code myself and used Claude only to review it and explain errors. Claude drafted most of the Goal 2 design doc and specification. I then rewrote parts of them, corrected details that did not match our setup, such as the dataset's sample rate, and added the open questions for the team. For this proposal section, Claude made an outline of what information I needed and where it went, and drafted the placeholder paragraphs, which I then edited and added to. I also used Claude for small tasks, like writing PR descriptions and commit messages. Approximately, Claude assisted with about 40% of the Sprint 2 locator code and tests, 10% of the Sprint 3–4 code, 30% of the design doc and spec, and 30% of my parts of this proposal. To check its work, I ran the tests and scripts myself and matched the numbers they gave against my own hand calculations before committing anything.
@@ -787,7 +767,11 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 
 [1] M. L. Garcia, I. Tolkova, S. Madhusudhana, A. Rahaman, C. S. Baker, C. A. Mayo, C. A. Hudak, and H. Klinck, "Acoustic abundance estimation for critically endangered North Atlantic right whales in Cape Cod Bay, Massachusetts, USA," *Endangered Species Research*, vol. 56, pp. 101–115, 2025, doi: 10.3354/esr01384.
 
-[2] Marine Mammal Protection Act of 1972, 16 U.S.C. § 1361 et seq.
+[2] Melonping, "Whale Locator: Live Community Sightings Network." [Online]. Available: https://whalelocator.com/ (accessed Dec. 20, 2026).
+
+[3] H. Johnson, D. Morrison, and C. Taggart, "WhaleMap: a tool to collate and display whale survey results in near real-time," *Journal of Open Source Software*, vol. 6, no. 62, art. 3094, 2021, doi: 10.21105/joss.03094.
+
+[4] A. R. Marshak, "The Marine Mammal Protection Act (P.L. 92-522): Primer and Issues for Congress," Congressional Research Service, Rep. R47892, updated Jun. 25, 2026. [Online]. Available: https://www.congress.gov/crs-product/R47892
 
 [5] C. Berry, "Where is the Sound?," ECE Senior Capstone Project 2023 Tech Notes, Dept. of Electrical and Computer Engineering, Tufts University, 2023. [Online]. Available: https://sites.tufts.edu/eeseniordesignhandbook/files/2023/05/ee98_shp_Callaghan_Berry.pdf
 
@@ -804,3 +788,5 @@ The repository currently inlcudes prototype v0, which demonstrates the basic end
 [11] B. D. Van Veen and K. M. Buckley, "Beamforming: A versatile approach to spatial filtering," *IEEE ASSP Mag.*, vol. 5, no. 2, pp. 4–24, Apr. 1988, doi: 10.1109/53.665.
 
 [12] D. D. Tran, W. Huang, A. C. Bohn, D. Wang, Z. Gong, N. C. Makris, and P. Ratilal, "Using a coherent hydrophone array for observing sperm whale range, classification, and shallow-water dive profiles," *J. Acoust. Soc. Am.*, vol. 135, no. 6, pp. 3352–3363, Jun. 2014, doi: 10.1121/1.4874601.
+
+[13] Marine Mammal Protection Act of 1972, 16 U.S.C. § 1361 et seq.

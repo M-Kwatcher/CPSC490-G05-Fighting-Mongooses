@@ -150,7 +150,7 @@ def read_annotations(path):
 
 
 def probs_for_file(path, model, ck, dev, hop, batch=256):
-    from boat_noise_class import load_audio, make_windows, is_usable, normalize, pcen_mel
+    from boat_converter import load_audio, make_windows, is_usable, normalize, pcen_mel
     p = ck["prep"]
     y = load_audio(path, p["sr"])
     starts, probs, feats, fstarts = [], [], [], []
