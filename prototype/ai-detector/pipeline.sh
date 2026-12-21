@@ -12,7 +12,7 @@ ALL_SPECIES="humpback blue right"
 
 usage() {
 cat <<'EOF'
-Usage: run_pipeline.sh --species humpback|blue|right|all [options]
+Usage: pipeline.sh --species humpback|blue|right|all [options]
 
 Expected folder layout under --data (default ./data) for real recordings:
   boat_raw/            vessel recordings (shared by all species)
@@ -155,18 +155,18 @@ run_species() {
   fi
 
   echo "[1/4] Boat-noise class"
-  run "$PYTHON" "$SCRIPT_DIR/boat_noise_class.py" --src "$BOAT_DIR" --out "$W/boat" \
+  run "$PYTHON" "$SCRIPT_DIR/boat_converter.py" --src "$BOAT_DIR" --out "$W/boat" \
       --sr "$SR" --win "$WIN" --hop "$HOP" --n_mels "$NMELS" --fmin "$FMIN" --fmax "$FMAX"
 
   echo "[2/4] $sp call class (natural windows + calls mixed into the boat windows)"
-  run "$PYTHON" "$SCRIPT_DIR/whale_noise_class.py" --src "$WHALE_DIR" "${ANN_ARGS[@]}" \
+  run "$PYTHON" "$SCRIPT_DIR/whale_converter.py" --src "$WHALE_DIR" "${ANN_ARGS[@]}" \
       --boat "$W/boat" --out "$W/whale" --sr "$SR" --win "$WIN" --n_mels "$NMELS" \
       --fmin "$FMIN" --fmax "$FMAX" --synth_per_call "$SYNTH_PER_CALL"
 
   echo "[3/4] Ambient-water class"
   local AMB_ARGS=()
   if [ -n "$AMB_EXCLUDE" ]; then AMB_ARGS=(--exclude "$AMB_EXCLUDE"); fi
-  run "$PYTHON" "$SCRIPT_DIR/ambient_water_class.py" --src "$AMB_DIR" --out "$W/ambient" \
+  run "$PYTHON" "$SCRIPT_DIR/ambient_converter.py" --src "$AMB_DIR" --out "$W/ambient" \
       --sr "$SR" --win "$WIN" --hop "$HOP" --n_mels "$NMELS" --fmin "$FMIN" --fmax "$FMAX" "${AMB_ARGS[@]}"
 
   # Other species' calls become extra NEGATIVES at THIS species' settings, so the model
@@ -179,7 +179,7 @@ run_species() {
       else O_DIR="$DATA/${o}_raw"; O_ANN="$DATA/${o}_calls.csv"; fi
       if [ "$DRY_RUN" -eq 1 ] || { [ -d "$O_DIR" ] && [ -f "$O_ANN" ] && has_audio "$O_DIR"; }; then
         echo "      adding $o calls as extra negatives"
-        run "$PYTHON" "$SCRIPT_DIR/whale_noise_class.py" --src "$O_DIR" --annotations "$O_ANN" \
+        run "$PYTHON" "$SCRIPT_DIR/whale_converter.py" --src "$O_DIR" --annotations "$O_ANN" \
             --out "$W/neg_$o" --sr "$SR" --win "$WIN" --n_mels "$NMELS" \
             --fmin "$FMIN" --fmax "$FMAX" --synth_per_call 0
         # rename so the group is not confused with the positive 'whale_call' class

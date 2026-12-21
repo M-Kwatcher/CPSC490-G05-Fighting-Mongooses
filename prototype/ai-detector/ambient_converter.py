@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
-from boat_noise_class import (AUDIO_EXTS, load_audio, make_windows, is_usable,
+from boat_converter import (AUDIO_EXTS, load_audio, make_windows, is_usable,
                               normalize, pcen_mel, split_sources)
 
 

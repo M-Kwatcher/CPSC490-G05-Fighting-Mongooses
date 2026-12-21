@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from boat_noise_class import AUDIO_EXTS
+from boat_converter import AUDIO_EXTS
 from inspect_detector import load_groups, load_model, score_windows
 from whale_detector import auc
 
@@ -150,7 +150,7 @@ def read_annotations(path):
 
 
 def probs_for_file(path, model, ck, dev, hop, batch=256):
-    from boat_noise_class import load_audio, make_windows, is_usable, normalize, pcen_mel
+    from boat_converter import load_audio, make_windows, is_usable, normalize, pcen_mel
     p = ck["prep"]
     y = load_audio(path, p["sr"])
     starts, probs, feats, fstarts = [], [], [], []
