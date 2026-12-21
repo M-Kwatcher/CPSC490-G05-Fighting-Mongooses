@@ -661,6 +661,14 @@ The repository currently includes prototype v0, which demonstrates the basic end
 
 | Task (objective) | Milestone | Owner | Est. hours | Spring phase |
 |---|---|---|---|---|
+| Commit the missing detector files and tests (Objectives 1.2–1.4) | The three detector tests run from a fresh clone | Matthew Brambila | 4 | Phase 1 (weeks 1–3) |
+| Agree on the clip sample rate with the locator | Integration test: clip rate equals the locator's expected rate, or is converted in one defined place | Matthew Brambila + Aylani Tran | 4 | Phase 1 (weeks 1–3) |
+| Train the blue and right whale models and test species identification (Objective 1.3, #11) | Correct species for at least 75% of held-out clips | Matthew Brambila | 14 | Phases 2–3 (weeks 4–9) |
+| Retest quiet water and boat noise on real recordings (Objectives 1.2 and 1.4, #10, #12) | At least 80% (quiet water) and 85% (boat noise) accuracy on held-out clips | Matthew Brambila | 14 | Phases 2–3 (weeks 4–9) |
+| Run several species models at once | Each model fires on its own species; cross firing and CPU load measured | Matthew Brambila | 10 | Phase 3 (weeks 7–9) |
+| Edge speed and long-run stability | Real-time factor under 1; 24–72 hour soak test completed | Matthew Brambila | 10 | Phase 4 (weeks 10–13) |
+| Fault handling | Recovers from a lost interface, a full disk and a power cycle, and logs the gaps | Matthew Brambila | 8 | Phase 4 (weeks 10–13) |
+| **Total (detector)** | | | **64** | |
 | Sub-sample delay interpolation (#50) | Scenarios and sweep pass at 2 kHz at the same rates as 48 kHz | Aylani Tran | 10 | Phase 1 (weeks 1–3) |
 | Band-limited test call for 2 kHz | Simulated call has no energy above 1 kHz | Aylani Tran | 4 | Phase 1 (weeks 1–3) |
 | Test GCC-PHAT against plain cross-correlation | Scenario 17 rerun with both; pick one | Aylani Tran | 8 | Phase 2 (weeks 4–6) |
