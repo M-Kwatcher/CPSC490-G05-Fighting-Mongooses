@@ -251,7 +251,7 @@ Each functional requirement has one automated test. A test builds the situation 
 |---|---|---|---|
 | test_detection_quiet_water.py	| FR-1, FR-5 | A call of the model's species mixed into quiet-water noise, at a random loudness from 0 to 15 dB above the noise. 100 trials per model | At least 80% of calls score at or above the model's threshold |
 | test_detection_boat_noise.py | FR-4, FR-6, NFR-2 | The same call mixed into boat noise instead, at the same loudness range. 100 trials per model | At least 85% of calls score at or above the model's threshold |
-| test_species_identification.py | FR-3, FR-7, NFR-1 | A call shown to every available model, at 5 to 15 dB above quiet-water noise. 50 calls per species	The correct species is named for at least 75% of all calls |
+| test_species_identification.py | FR-3, FR-7, NFR-1 | A call shown to every available model, at 5 to 15 dB above quiet-water noise. 50 calls per species | The correct species is named for at least 75% of all calls |
 
 The detection tests run separately for each species, so one species can fail while the others pass. Both detection tests count a trial as a success when the probability reaches the model's own saved threshold, which checks the model exactly as it will be used. It also means a model with a very low threshold would pass easily, which is another reason a false alarm test is needed. The species identification test needs at least two models, because with one model there is nothing to tell apart. A call that no model accepts counts as a wrong answer.
 
