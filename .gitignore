@@ -36,3 +36,4 @@ proposal/*.docx
 !proposal/example-proposal.docx
 
 calls/
+proposal/issues.json
