@@ -253,7 +253,7 @@ def run_timeline(a):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from boat_noise_class import load_audio, make_windows, is_usable, normalize, pcen_mel
+    from boat_converter import load_audio, make_windows, is_usable, normalize, pcen_mel
 
     model, ck, dev = load_model(a.model)
     p = ck["prep"]

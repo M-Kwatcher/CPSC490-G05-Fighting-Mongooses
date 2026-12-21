@@ -16,7 +16,7 @@ import numpy as np
 import soundfile as sf
 
 try:                                   # same helpers the training code used
-    from boat_noise_class import is_usable, normalize, pcen_mel
+    from boat_converter import is_usable, normalize, pcen_mel
 except ImportError:                    # pragma: no cover
     from boat_converter import is_usable, normalize, pcen_mel
 
