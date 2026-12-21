@@ -732,6 +732,8 @@ G8 fails if such an issue exists that this section does not link.
 | [task:#101](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/101) | task | Write the Goal 3 specification | Goal 3 | Max | Sprint 4 |
 | [task:#102](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/102) | task | Database design doc | Goal 3 | Max | Sprint 4 |
 | [task:#104](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/104) | task | Section 4 introduction | — | Max | Sprint 4 |
+| [task:#107](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/107) | task | Add more to Section 4 Goal 1 of proposal | Goal 1 | Matt | — |
+| [task:#109](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/109) | task | Address instructor feedback on the proposal for the Final | — | — | Sprint 4 |
 | [task:#57](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/57) | task | Create diagrams of the project | — | — | — |
 | [task:#61](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/61) | task | Remerge main into develop | — | — | — |
 | [task:#68](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/68) | task | §3: Design and diagrams | — | — | — |
