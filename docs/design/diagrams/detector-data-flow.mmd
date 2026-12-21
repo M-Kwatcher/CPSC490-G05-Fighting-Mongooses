@@ -1,0 +1,19 @@
+---
+config:
+  theme: default
+---
+flowchart TB
+    hydrophone["Listening Hydrophone"] -- Audio --> aiDetector["AI Detector"]
+    boatNoises["Boat Noises<br>Ambient Noises<br>Whale Species Noises"] -. Trained With .-> aiDetector
+    aiDetector -- Detected Whale --> saveInfo["saveInfo"]
+    saveInfo -- Go Back to Listening --> aiDetector
+    saveInfo --> recordedAudio["Recorded Audio"] & hydrophoneID["Hydrophone ID"] & timestamp["Timestamp"] & species["Species"]
+    aiDetector -- Heard Boat/Ambience --> aiDetector
+
+     hydrophone
+     aiDetector
+     boatNoises
+     recordedAudio
+     hydrophoneID
+     timestamp
+     species

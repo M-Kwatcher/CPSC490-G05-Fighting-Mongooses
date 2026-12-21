@@ -1,0 +1,12 @@
+flowchart LR
+ subgraph system["AI Detector (prototype/ai-detector/)"]
+        audioConverter["audioConverter"]
+        aiDetector["aiTrainer / aiDetector"]
+  end
+    audioConverter --> aiDetector
+    database[("Database")] -. CPSC491: Audio recordings .-> audioConverter
+    aiDetector -. CPSC491: Distance Estimation from detected audio .-> locator["Goal 2: Locator"]
+    liveDetector["Live hydrophone"] -. CPSC491: Audio clip .-> aiDetector
+
+    audioConverter@{ shape: doc}
+    aiDetector@{ shape: doc}
