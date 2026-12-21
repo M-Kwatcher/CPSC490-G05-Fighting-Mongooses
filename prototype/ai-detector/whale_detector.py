@@ -13,7 +13,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
 
 # Reuse the exact preprocessing used to build the classes
-from boat_noise_class import load_audio, make_windows, is_usable, normalize, pcen_mel
+from boat_converter import load_audio, make_windows, is_usable, normalize, pcen_mel
 
 
 # ----------------------------------------------------------------------------

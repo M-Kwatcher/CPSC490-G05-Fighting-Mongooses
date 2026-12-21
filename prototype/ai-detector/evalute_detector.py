@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from boat_noise_class import AUDIO_EXTS
+from boat_converter import AUDIO_EXTS
 from inspect_detector import load_groups, load_model, score_windows
 from whale_detector import auc
 
