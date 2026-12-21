@@ -72,6 +72,8 @@ Date: 2026-12-20
 
 ## 0. Abstract
 
+*Author: Max Kwatcher*
+
 Whales are among the most intelligent and ecologically important animals in the ocean, and there is still much to learn about their migration, population size, and behavior. Whale waste fertilizes the phytoplankton that anchor the marine food chain and produce much of the Earth's oxygen, so healthy whale populations support ocean ecosystems as a whole. Studying them is difficult, however, because researchers must avoid disturbing the animals they want to observe. Accurate data on where whales are, and which species and individuals they are, is also needed to protect threatened populations. Despite the 1986 global ban on commercial whaling, the North Atlantic right whale numbers only about 382, and nearly half of its documented deaths since 1970 trace to ship strikes or fishing-gear entanglement. Each avoidable loss matters.
 
 Existing tracking methods fall short. Drones can follow migrating whales, but their engine noise and shadows can disturb the animals, and such disturbance is restricted under the Marine Mammal Protection Act of 1972. Tracking tags give detailed data on individuals, but attaching them is invasive, and tagging every whale in the ocean is impractical. Data collected through disruptive methods may also not reflect natural behavior.
@@ -82,13 +84,17 @@ WILS is intended primarily as a research tool, giving scientists a non-invasive 
 
 ## 1. Introduction
 
-Sound travels at a constant speed, which is useful for triangulation since you can measure the difference between one observation and another to begin calculating the origin's location. This is especially beneficial to our system, as sound travels further in water due to the relative density of water compared against air. Sound travels by vibrating the molecules of the medium in which it travels. This means that for sound in water, it travels further than it would in air because the water molecules are more densely packed allowing the energy to propagate further before dissipating. This enables our system to track one or more whales over a considerable distance which would also reduce the total number of microphones needed over an area in order to track the whales. Identifying the whales poses a unique problem. We are hopeful that a properly trained deep learning model will be able to find patterns that the human mind cannot and therefore be able to differentiate one whale from another.
+*Author: Max Kwatcher*
+
+Sound travels at a mostly constant speed, which is useful for triangulation since you can measure the difference between one observation and another to begin calculating the origin's location. Because the speed of sound is not constant and varies with temperature and pressure, we built a simplified prototype that assumes a constant speed. This is especially beneficial to our system, as sound travels further in water due to the relative density of water compared against air. Sound travels by vibrating the molecules of the medium in which it travels. This means that for sound in water, it travels further than it would in air because the water molecules are more densely packed allowing the energy to propagate further before dissipating. This enables our system to track one or more whales over a considerable distance which would also reduce the total number of microphones needed over an area in order to track the whales. Identifying the whales poses a unique problem. We are hopeful that a properly trained deep learning model will be able to find patterns that the human mind cannot and therefore be able to differentiate one whale from another.
 
 For our project, we seek to create a system that can passively track the location of whales as they transit the oceans of the world and potentially be able to identify specific whales or groups of whales as they are tracked.
 
 Knowing where whales are and which species are present matters for protecting endangered populations, reducing collisions between whales and ships, and supporting responsible whale watching. A passive acoustic system can listen around the clock, in any weather, without disturbing the animals, and at a lower cost than aerial or boat surveys. Automating the detection and location of whale calls would let researchers make use of large amounts of underwater audio that are currently too time-consuming to review by hand.
 
 ### 1.1 Related Work
+
+*Author: Matthew Brambila*
 
 There is a similar project to ours that was done in 2025 by researchers from Cornell [[1](https://news.cornell.edu/stories/2025/02/new-study-advances-acoustic-monitoring-endangered-whale)]. Their goal was to passively and accurately count the right whale population as they fed in a common feeding ground off of Cape Cod. They specifically were interested in tracking right whales as they are an endangered species of whale. Their goal was to augment existing methods for tracking and tallying the right whale population by using a cheaper method than the traditional options which include an aerial survey. Using a deep learning model, the researchers were able to detect right whale sounds with a precision of 86%. Beyond Cape Cod, the researchers hope that their passive system will allow for an expanded range in which scientists can catalog and monitor right whale activity.
 
@@ -104,11 +110,15 @@ An additional project seeking to protect whales is WhaleMap [[3](https://whalema
 
 ### 1.2 Problem Statements
 
+*Authors: Matt and Aylani*
+
 Tracking whales today relies largely on visual methods such as aerial surveys, which are expensive and only work in daylight and good weather. Getting close to whales is also restricted: the Marine Mammal Protection Act [13] makes it illegal to harass marine mammals, and federal guidelines limit how closely people, vessels, and aircraft, including drones, can approach them [[4](https://www.congress.gov/crs-product/R47892)]. Underwater recordings avoid these limits, but they are hard to use on their own, because listening through hours of audio by hand is slow and a recording alone does not show where a whale is.
 
 Solving this is non-trivial. Ocean recordings are full of noise from ships, waves, and other animals, whale calls vary between species and individuals, and estimating a call's location requires precise timing across multiple hydrophones and accounting for how sound travels in water. This project will let us demonstrate skills from across our degree, including machine learning, signal processing, algorithm design, and software engineering, while building a tool that could benefit researchers and conservation efforts.
 
 ## 2. Goals and Objectives
+
+*Author: Max and Isabel*
 
 - **Goal 1: Build an AI capable of recognizing whale calls** ([epic:#8](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/8))
   - Objective 1.1: Put together a database of different whale calls to be used in training an AI, with at least 200 labeled clips for each of at least three whale species (including humpback) and a noise class that includes boat noise. ([story:#9](https://github.com/M-Kwatcher/CPSC490-G05-Fighting-Mongooses/issues/9))
@@ -130,6 +140,8 @@ Solving this is non-trivial. Ocean recordings are full of noise from ships, wave
 
 ## 3. Proposed Approaches
 
+*Author: Max Kwatcher*
+
 WILS is composed of several interconnected pieces: detection, classification, storage of data, and then locating the origin of the sound. A hydrophone array records the whales, our classifier flags and labels calls, the clip is saved, and the locator estimates distance/direction.
 
 WILS uses a passive hydrophone array which was decided because of our desire to prevent disturbances to whales to the best of our and potential researchers' ability. It is imperative to not only improve upon existing methods for tracking and identifying whales, but to prevent interference with their lives. Additionally, our system will cut down on the need for much more time consuming and expensive approaches such as using volunteers/paid individuals to count whales or requiring a pilot to fly and locate whales as they migrate near a coast. 
@@ -143,6 +155,8 @@ For storage details, please refer to §4. This section also covers our tools, sp
 Calls reach each hydrophone at slightly different times, and those differences allow us to calculate direction and distance. For locating the origin of the sounds emitted by whales, we opted for cross correlation because it holds up better against background noise than other methods like onset detection. We opted for using least squares because it is more tolerant of added noise, which closed-form equations are not. The choice to arrange the hydrophones in a square with side length of 50m gives additional timing delays to be measured making the calculations more accurate. Additionally, by using a timing based approach it removes the need to measure amplitude differences which would require information specific to each whale species and potentially each whale individually.
 
 ## 4. Required Environment, Resources, and Planned Activities
+
+*Section 4 intro author: Max Kwatcher*
 
 **Environment.** WILS is developed on the team members' own computers, since no special hardware is needed this semester. All code is written in Python, with its dependencies pinned in `prototype/requirements.txt`: NumPy and SciPy for the signal processing and the locator's least squares search, librosa and soundfile for reading audio and building spectrograms, PyTorch for the detector's neural network, and matplotlib for the demonstrations. Tests are written with pytest. The detector is also trained on these laptops, using only the CPU. This works because each species has its own model, but it limits how large the model can grow and how many training runs we can try. The database runs as a Postgres 16 server in a Docker container, defined in `docker_compose.yaml` and set up by the scripts in `db/init/`, so every teammate gets the same database with one command. Settings such as the database credentials and the folder for saved calls come from a `.env` file, so no secrets are committed.
 
@@ -732,6 +746,12 @@ The repository currently includes prototype v0, which demonstrates the basic end
 | Save detected calls (Objective 3.5) | A detected call row has its timestamp and hydrophone ID | Max Kwatcher + Matthew Brambila | 8 | Phase 3 (weeks 7–9) |
 | Database tests in CI (Objective 3.5) | Bad rows (end before start, confidence outside 0–1, duplicate path) are rejected, and CI runs the tests against Postgres | Max Kwatcher | 10 | Phases 3–4 (weeks 7–13) |
 | **Total (database)** | | | **70** | |
+
+### Conclusion
+
+*Author: Max Kwatcher*
+
+In conclusion, our project seeks to leverage modern technology to reduce the cost of accurately identifying and tracking whales. Because existing methods require either human labor and/or additional tools or vessels such as high-powered cameras or planes and boats, current counting strategies are costly. Especially since researchers often have limited budgets with which to operate, WILS seeks to close this gap and provide a system that can accurately identify, locate, and track whales for the purposes of research and conservation. By leveraging a deep learning model, we aim to be able to automatically identify whale calls with a high degree of accuracy and then measure their location from the recordings captured by the hydrophones. Our prototype currently passes 19 out of 20 test cases showing that we have a good grasp of the math involved, but this is all based on generated data for the moment. Because we are working with testing data, we still have much work ahead of us in order to bring this project to fruition. However, I feel strongly that our project has a solid foundation and will provide a great deal of value to both researchers and conservationists, so I look forward to finishing what we have started and provide a valuable system to the scientific community. 
 
 ## 7. AI Usage
 
